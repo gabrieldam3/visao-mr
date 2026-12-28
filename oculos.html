@@ -45,6 +45,8 @@ body.on #ov{display:block}
 #ov.st #oSair{min-height:34px;padding:0 12px;font-size:13px;opacity:.55}
 #oMenu,#oCen{bottom:calc(18px + env(safe-area-inset-bottom))}#oMenu{left:18px}#oCen{right:18px}#ov.st #oMenu,#ov.st #oCen,#ov.st #oInfo{display:none}
 #oInfo{position:absolute;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,24,27,.6);padding:5px 12px;border-radius:14px;font-size:14px;white-space:nowrap}
+#sBox{display:none;position:absolute;left:14px;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:520px;margin:auto;background:rgba(20,24,27,.86);border-radius:18px;padding:16px;font-size:17px;line-height:1.35}#sBox b,#sBox span{display:block}#sBox span{font-weight:400;color:#a5b0b5;min-height:1.4em}#sBox div{display:grid;grid-template-columns:1fr 2fr;gap:8px;margin-top:10px}#sBox button{border:0;background:#2b343a;color:#fff;min-height:52px}#sBox #sFim{background:var(--acc);color:var(--on)}
+#ov.sc #sBox{display:block}#ov.sc #oMenu,#ov.sc #oCen,#ov.sc #oInfo{display:none}
 #gira{position:absolute;inset:0;background:#14181b;display:grid;place-items:center;text-align:center;padding:30px;font-size:22px}
 [hidden]{display:none!important}
 </style>
@@ -76,6 +78,9 @@ body.on #ov{display:block}
     <h2>Como você vai ver</h2>
     <div class="seg"><label><input type="radio" name="modo" value="oculos" checked><b>No Shinecon</b><small>Uma imagem para cada olho</small></label><label><input type="radio" name="modo" value="mao"><b>Na mão</b><small>Tela inteira, sem óculos</small></label></div>
 
+    <h2>O que é mais importante agora</h2>
+    <div class="seg"><label><input type="radio" name="pri" value="ampla" checked><b>Visão ampla</b><small>Mais fluida. Usa a lente ultra-angular e cobre mais a lateral. Sem mapa</small></label><label><input type="radio" name="pri" value="mapa"><b>Mapa do ambiente</b><small>Mede a sala em 3D e deixa andar. A câmera cobre menos a lateral</small></label></div>
+
     <h2>O que passa na tela flutuante</h2>
     <div class="row"><label class="file"><input type="file" id="fVid" accept="video/*"><span id="fN">Escolher vídeo do celular</span></label>
     <select id="fmt" aria-label="Formato do vídeo"><option value="0">Vídeo comum (2D)</option><option value="1">3D lado a lado</option><option value="2">3D em cima e embaixo</option><option value="3">360°</option><option value="4">360° em 3D</option><option value="5">180° em 3D</option></select></div>
@@ -90,20 +95,122 @@ body.on #ov{display:block}
       <li>Toque em Entrar, aceite as permissões e só depois encaixe o celular, com a linha do meio da tela no centro do óculos.</li>
       <li>Olhe para frente e fique parada por 3 segundos. As janelas se alinham sozinhas.</li>
       <li>Use sentada ou parada em pé, com espaço livre. Tire o óculos para andar. Se enjoar, pare.</li></ol></details>
+    <details><summary>Fazer um mapa bom</summary><ol>
+      <li>Escolha <b>Mapa do ambiente</b> e entre com o celular ainda na mão.</li><li>Acenda as luzes. Parede lisa, vidro e espelho atrapalham.</li>
+      <li>Ande devagar de lado, a 1 ou 2 metros das paredes. A rede azul mostra o que já foi medido.</li><li>Passe pelo chão, pelos cantos e pelos móveis. Um ou dois minutos bastam.</li>
+      <li>Toque em <b>Concluir mapa</b> e encaixe o celular no óculos. O mapa para de gastar processamento.</li></ol></details>
     <details><summary>Gestos</summary><ul>
       <li><b>Apontar</b> o indicador e segurar: clica</li><li><b>Juntar polegar e indicador:</b> clica ou pega uma janela</li>
       <li><b>Pinça e mover:</b> arrasta. Aproximar ou afastar a mão traz ou leva a janela</li><li><b>Pinça com as duas mãos:</b> muda o tamanho</li>
-      <li><b>Mão aberta parada:</b> abre o menu. <b>Punho fechado:</b> fecha</li><li><b>Sem a mão à vista:</b> olhe para um botão e espere, ou use um controle Bluetooth</li></ul></details>
+      <li><b>Mão aberta parada:</b> abre o menu. <b>Punho fechado:</b> fecha</li></ul></details>
     <details id="dLen"><summary>Ajustar as lentes</summary><div id="sls"></div>
       <label class="ck"><input type="checkbox" id="flip">A câmera aparece de cabeça para baixo</label>
+      <label class="ck"><input type="checkbox" id="olhar">Selecionar olhando quando não houver mão</label>
       <button id="bPad">Voltar ao padrão</button></details>
     <p style="margin-top:24px"><a href="index.html">Versão simples, com YouTube na tela do celular</a></p>
+    <p style="color:var(--mut)">Versão 2</p>
   </main>
   <button id="go">Entrar</button>
 </div>
 
-<div id="ov"><button class="b" id="oSair">Sair</button><button class="b" id="oMenu">Menu</button><button class="b" id="oCen">Centralizar</button><div id="oInfo"></div><div id="gira" hidden><div>Deite o celular na horizontal<br><small>Se não girar, ative a rotação automática</small></div></div></div>
+<div id="ov"><button class="b" id="oSair">Sair</button><button class="b" id="oMenu">Menu</button><button class="b" id="oCen">Centralizar</button><div id="oInfo"></div><div id="sBox"><b id="sDica"></b><span id="sArea"></span><div><button id="sPula">Pular</button><button id="sFim">Concluir mapa</button></div></div><div id="gira" hidden><div>Deite o celular na horizontal<br><small>Se não girar, ative a rotação automática</small></div></div></div>
 
+<script type="text/plain" id="w_mao">
+let hl = null;
+onmessage = async e => {
+  const d = e.data;
+  if (d.ini){
+    try {
+      const {FilesetResolver, HandLandmarker} = await import(d.base + '/vision_bundle.mjs'), files = await FilesetResolver.forVisionTasks(d.base + '/wasm'); hl?.close(); hl = null; let u;
+      for (const g of d.del === 'GPU' ? ['GPU', 'CPU'] : ['CPU', 'GPU']) try { hl = await HandLandmarker.createFromOptions(files, {baseOptions: {modelAssetPath: d.modelo, delegate: g}, canvas: new OffscreenCanvas(1, 1), runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .55, minHandPresenceConfidence: .55, minTrackingConfidence: .5}); break; } catch (x){ u = x; }
+      postMessage(hl ? {pronto: 1} : {erro: String(u)});
+    } catch (x){ postMessage({erro: String(x)}); } return;
+  }
+  const t = performance.now(); let r = null; try { r = hl.detectForVideo(d.img, d.ts); } catch (x) {} d.img.close?.();
+  postMessage({r: r && {landmarks: r.landmarks, worldLandmarks: r.worldLandmarks, handednesses: r.handednesses || r.handedness}, ms: performance.now() - t});
+};
+</script>
+<script type="text/plain" id="w_mapa">
+/* Junta as medidas de profundidade em um volume (TSDF) de 4 cm e tira dele uma malha lisa */
+const V = .04, NX = 256, NY = 84, NZ = 256, SZ = NX * NY, TR = .12, WM = 14, WX = 140, CY = 42;
+let D = null, W, K, O = [0, 0, 0], sujos = new Set(), malhas = new Map(), planos = [], ang = 0, piso = null, teto = null, tAna = 0, cor = null, timer = 0;
+function zera(o){ if (!D){ D = new Int16Array(NX * NY * NZ); W = new Uint8Array(NX * NY * NZ); K = new Uint8Array(3 * NX * NY * NZ); } else { D.fill(0); W.fill(0); K.fill(0); } O = [o[0] - NX * V / 2, o[1] - 2.1, o[2] - NZ * V / 2]; sujos.clear(); malhas.clear(); planos = []; piso = teto = null; ang = 0; }
+const marca = (x, y, z) => { const a = x >> 5, b = y / CY | 0, c = z >> 5, k = a + b * 8 + c * 16; sujos.add(k); const p = x & 31, q = y - b * CY, r = z & 31; if (!p && a) sujos.add(k - 1); if (p === 31 && a < 7) sujos.add(k + 1); if (!q && b) sujos.add(k - 8); if (q === CY - 1 && !b) sujos.add(k + 8); if (!r && c) sujos.add(k - 16); if (r === 31 && c < 7) sujos.add(k + 16); };
+let PX, PY, PZ;
+function corEm(x, y, z){
+  if (!cor) return -1; const m = cor.inv, a = m[0] * x + m[4] * y + m[8] * z + m[12], b = m[1] * x + m[5] * y + m[9] * z + m[13], c = -(m[2] * x + m[6] * y + m[10] * z + m[14]); if (c < .1) return -1;
+  const nx = (a / c - cor.P.cx) / cor.P.x, ny = (b / c - cor.P.cy) / cor.P.y, s = Math.sin(-cor.th), k = Math.cos(cor.th), hx = k * nx - s * ny, hy = s * nx + k * ny; if (hx * hx > .95 || hy * hy > .95) return -1; return (((1 - hy) / 2 * cor.h | 0) * cor.w + ((hx + 1) / 2 * cor.w | 0)) * 4;
+}
+let fase = 0;
+function integra({g, gw, gh, P, M}){
+  const n = gw * gh; if (!PX || PX.length !== n){ PX = new Float32Array(n); PY = new Float32Array(n); PZ = new Float32Array(n); } const cx = M[12], cy = M[13], cz = M[14], e = 2; fase ^= 1;
+  for (let j = 0, q = 0; j < gh; j++){ const ty = (1 - (j + .5) / gh * 2) * P.y + P.cy; for (let i = 0; i < gw; i++, q++){ const z = g[q], tx = ((i + .5) / gw * 2 - 1) * P.x + P.cx, a = tx * z, b = ty * z; PX[q] = M[0] * a + M[4] * b - M[8] * z + cx; PY[q] = M[1] * a + M[5] * b - M[9] * z + cy; PZ[q] = M[2] * a + M[6] * b - M[10] * z + cz; } }
+  const px = cor && cor.px;
+  for (let j = e; j < gh - e; j++) for (let i = e; i < gw - e; i++){
+    const q = j * gw + i, z = g[q]; if (!(z > .35 && z < 4.6)) continue; const l = g[q - e], r = g[q + e], u = g[q - e * gw], b = g[q + e * gw]; if (!(l > .2 && r > .2 && u > .2 && b > .2) || Math.abs(l + r - 2 * z) > .045 * z || Math.abs(u + b - 2 * z) > .045 * z) continue;
+    const ax = PX[q + e] - PX[q - e], ay = PY[q + e] - PY[q - e], az = PZ[q + e] - PZ[q - e], bx = PX[q - e * gw] - PX[q + e * gw], by = PY[q - e * gw] - PY[q + e * gw], bz = PZ[q - e * gw] - PZ[q + e * gw]; let nx = ay * bz - az * by, ny = az * bx - ax * bz, nz = ax * by - ay * bx; const nl = Math.hypot(nx, ny, nz); if (nl < 1e-9) continue; nx /= nl; ny /= nl; nz /= nl;
+    const sx = PX[q], sy = PY[q], sz = PZ[q]; let dx = sx - cx, dy = sy - cy, dz = sz - cz; const dl = Math.hypot(dx, dy, dz); dx /= dl; dy /= dl; dz /= dl; const co = -(nx * dx + ny * dy + nz * dz); if (co < .28) continue;
+    const w = Math.max(1, Math.min(8, co * 11 / (1 + z * z) + .5 | 0)), L = Math.min(.3, TR / co), ci = px ? corEm(sx, sy, sz) : -1; let ant = -1;
+    for (let t = -L; t <= L; t += V * .7){
+      const x = (sx + dx * t - O[0]) / V | 0, y = (sy + dy * t - O[1]) / V | 0, k = (sz + dz * t - O[2]) / V | 0; if (x < 1 || y < 1 || k < 1 || x > NX - 2 || y > NY - 2 || k > NZ - 2) continue; const id = x + y * NX + k * SZ; if (id === ant) continue; ant = id;
+      const sd = nx * (O[0] + (x + .5) * V - sx) + ny * (O[1] + (y + .5) * V - sy) + nz * (O[2] + (k + .5) * V - sz); if (sd > TR * 1.15 || sd < -TR * 1.15) continue; const s = Math.max(-1, Math.min(1, sd / TR)) * 32000, a = W[id];
+      D[id] = (D[id] * a + s * w) / (a + w); W[id] = Math.min(WX, a + w); if (ci >= 0 && sd < V * 1.4 && sd > -V * 1.4){ const m = id * 3, f = K[m] + K[m + 1] + K[m + 2] ? Math.max(.06, w / (a + w)) : 1; for (let c = 0; c < 3; c++) K[m + c] = Math.max(1, K[m + c] + (px[ci + c] - K[m + c]) * f); } marca(x, y, k);
+    }
+    if ((i + j & 3) === fase) for (let t = .3; t < dl - L - .06; t += V * 1.8){                  // o que a câmera atravessa está vazio
+      const x = (cx + dx * t - O[0]) / V | 0, y = (cy + dy * t - O[1]) / V | 0, k = (cz + dz * t - O[2]) / V | 0; if (x < 1 || y < 1 || k < 1 || x > NX - 2 || y > NY - 2 || k > NZ - 2) continue; const id = x + y * NX + k * SZ, a = W[id]; if (a && D[id] < 31000){ D[id] = (D[id] * a + 64000) / (a + 2); marca(x, y, k); }
+    }
+  }
+}
+const AR = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]], OF = [0, 1, NX, NX + 1, SZ, SZ + 1, SZ + NX, SZ + NX + 1], LX = 34, LY = CY + 2, vi = new Int32Array(LX * LY * LX), dd = new Float32Array(8);
+function extrai(c){                                         // surface nets: um vértice por célula cortada pela superfície
+  const x0 = (c & 7) * 32, y0 = (c >> 3 & 1) * CY, z0 = (c >> 4) * 32, pos = [], nor = [], co = [], ix = []; vi.fill(-1);
+  for (let z = Math.max(0, z0 - 1); z < Math.min(NZ - 1, z0 + 32); z++) for (let y = Math.max(0, y0 - 1); y < Math.min(NY - 1, y0 + CY); y++) for (let x = Math.max(0, x0 - 1); x < Math.min(NX - 1, x0 + 32); x++){
+    const i = x + y * NX + z * SZ; if (W[i] < WM) continue; let m = 0, ok = true; for (let k = 0; k < 8; k++){ const o = i + OF[k]; if (W[o] < WM){ ok = false; break; } const v = D[o]; dd[k] = v; if (v < 0) m |= 1 << k; } if (!ok || !m || m === 255) continue;
+    let a = 0, b = 0, d = 0, n = 0; for (const [p, q] of AR){ if ((m >> p & 1) === (m >> q & 1)) continue; const t = dd[p] / (dd[p] - dd[q]); a += (p & 1) + ((q & 1) - (p & 1)) * t; b += (p >> 1 & 1) + ((q >> 1 & 1) - (p >> 1 & 1)) * t; d += (p >> 2) + ((q >> 2) - (p >> 2)) * t; n++; }
+    let gx = dd[1] + dd[3] + dd[5] + dd[7] - dd[0] - dd[2] - dd[4] - dd[6], gy = dd[2] + dd[3] + dd[6] + dd[7] - dd[0] - dd[1] - dd[4] - dd[5], gz = dd[4] + dd[5] + dd[6] + dd[7] - dd[0] - dd[1] - dd[2] - dd[3]; const gl = Math.hypot(gx, gy, gz) || 1; let r = 0, g = 0, l = 0, h = 0; for (let k = 0; k < 8; k++){ const o = (i + OF[k]) * 3; if (K[o]){ r += K[o]; g += K[o + 1]; l += K[o + 2]; h++; } }
+    vi[(x - x0 + 1) + (y - y0 + 1) * LX + (z - z0 + 1) * LX * LY] = pos.length / 3; pos.push(O[0] + (x + .5 + a / n) * V, O[1] + (y + .5 + b / n) * V, O[2] + (z + .5 + d / n) * V); nor.push(gx / gl, gy / gl, gz / gl); h ? co.push(r / h, g / h, l / h) : co.push(64, 74, 78);
+    if (x < x0 || y < y0 || z < z0) continue; const s = m & 1, me = (x - x0 + 1) + (y - y0 + 1) * LX + (z - z0 + 1) * LX * LY; for (const [k, A, B] of [[1, LX, LX * LY], [2, 1, LX * LY], [4, 1, LX]]){ if ((dd[k] < 0 ? 1 : 0) === s) continue; const p = vi[me], q = vi[me - A], t = vi[me - A - B], u = vi[me - B]; if (q < 0 || t < 0 || u < 0) continue; ix.push(p, q, t, p, t, u); }
+  }
+  const nv = pos.length / 3, pai = new Int32Array(nv).map((_, i) => i), f = a => { while (pai[a] !== a) a = pai[a] = pai[pai[a]]; return a; }, tam = new Int32Array(nv); for (let i = 0; i < ix.length; i += 3){ const a = f(ix[i]), b = f(ix[i + 1]), d = f(ix[i + 2]); pai[b] = a; pai[f(d)] = a; }
+  const perto = v => Math.min(v % (32 * V), 32 * V - v % (32 * V)) < V * 1.6; for (let i = 0; i < nv; i++) tam[f(i)] += perto(pos[i * 3] - O[0]) || perto(pos[i * 3 + 2] - O[2]) ? 9 : 1;
+  const fica = []; for (let i = 0; i < ix.length; i += 3) if (tam[f(ix[i])] >= 40) fica.push(ix[i], ix[i + 1], ix[i + 2]);      // joga fora pedacinhos soltos
+  const m = {pos: new Float32Array(pos), nor: new Float32Array(nor), cor: new Uint8Array(co), idx: new Uint32Array(fica)}; if (fica.length) malhas.set(c, m); else malhas.delete(c); envia(c, m);
+}
+function alinha(m){                                         // encosta nos planos de piso, teto e paredes o que já está quase neles
+  const p = m.pos.slice(), c = Math.cos(ang), s = Math.sin(ang); if (planos.length) for (let i = 0; i < p.length; i += 3){ let x = p[i], y = p[i + 1], z = p[i + 2], nx = m.nor[i], ny = m.nor[i + 1], nz = m.nor[i + 2], u = x * c + z * s, v = z * c - x * s; const nu = nx * c + nz * s, nv = nz * c - nx * s;
+    for (const q of planos){ const a = q.e === 'y' ? y : q.e === 'u' ? u : v, k = (q.e === 'y' ? ny : q.e === 'u' ? nu : nv) * q.s, d = Math.abs(a - q.v); if (d > .09 || k < .72) continue; const r = a + (q.v - a) * (d < .055 ? 1 : (.09 - d) / .035); if (q.e === 'y') y = r; else if (q.e === 'u') u = r; else v = r; } p[i] = u * c - v * s; p[i + 1] = y; p[i + 2] = u * s + v * c; } return p;
+}
+function envia(c, m){ const pos = alinha(m), co = m.cor.slice(), idx = m.idx.slice(); postMessage({t: 'malha', c, pos, cor: co, idx}, [pos.buffer, co.buffer, idx.buffer]); }
+const picos = (h, min) => { const s = h.map((_, i) => (h[i - 1] || 0) + h[i] + (h[i + 1] || 0)), r = []; for (;;){ let b = -1; for (let i = 0; i < s.length; i++) if (s[i] >= min && (b < 0 || s[i] > s[b])) b = i; if (b < 0) return r; r.push([b, s[b]]); for (let i = b - 7; i <= b + 7; i++) if (i >= 0 && i < s.length) s[i] = 0; } };
+function analisa(){
+  let S = 0, C = 0, n = 0; for (const m of malhas.values()) for (let i = 0; i < m.nor.length; i += 3){ n++; if (Math.abs(m.nor[i + 1]) < .3){ const a = 4 * Math.atan2(m.nor[i + 2], m.nor[i]); S += Math.sin(a); C += Math.cos(a); } } if (n < 300) return postMessage({t: 'info', n, area: n * V * V});
+  ang = Math.atan2(S, C) / 4; const c = Math.cos(ang), s = Math.sin(ang), B = 520, H = {}; for (const k of ['y1', 'y-1', 'u1', 'u-1', 'v1', 'v-1']) H[k] = {h: new Float32Array(B), s: new Float64Array(B)}; const U = [], Z = [];
+  let k = 0; for (const m of malhas.values()) for (let i = 0; i < m.pos.length; i += 3){ const x = m.pos[i], y = m.pos[i + 1], z = m.pos[i + 2], u = x * c + z * s, v = z * c - x * s, nu = m.nor[i] * c + m.nor[i + 2] * s, nv = m.nor[i + 2] * c - m.nor[i] * s, ny = m.nor[i + 1]; if (k++ % 3 === 0){ U.push(u); Z.push(v); } const t = Math.abs(ny) > .82 ? ['y', ny, y - O[1]] : Math.abs(nu) > .82 ? ['u', nu, u - uv0(0)] : Math.abs(nv) > .82 ? ['v', nv, v - uv0(1)] : null; if (!t) continue; const q = H[t[0] + (t[1] > 0 ? 1 : -1)], b = t[2] / .03 | 0; if (b >= 0 && b < B){ q.h[b]++; q.s[b] += t[2]; } }
+  const val = (q, b) => { let a = 0, d = 0; for (let i = b - 1; i <= b + 1; i++) if (i >= 0 && i < B){ a += q.s[i]; d += q.h[i]; } return a / d; }; planos = [];
+  const py = picos(H.y1.h, 140), mx = py[0]?.[1] || 0, fb = py.filter(q => q[1] > mx * .3).sort((a, b) => a[0] - b[0])[0]; piso = fb ? O[1] + val(H.y1, fb[0]) : null; for (const q of py) if (q[1] > 220) planos.push({e: 'y', s: 1, v: O[1] + val(H.y1, q[0]), n: q[1]});
+  const pt = picos(H['y-1'].h, 200).sort((a, b) => b[0] - a[0])[0]; teto = pt && piso !== null && O[1] + val(H['y-1'], pt[0]) - piso > 1.9 ? O[1] + val(H['y-1'], pt[0]) : null; if (teto !== null) planos.push({e: 'y', s: -1, v: teto, n: pt[1]});
+  for (const e of ['u', 'v']) for (const g of [1, -1]) for (const q of picos(H[e + g].h, 260).slice(0, 5)) planos.push({e, s: g, v: uv0(e === 'u' ? 0 : 1) + val(H[e + g], q[0]), n: q[1]});
+  for (const q of planos) q.r = [9e9, -9e9, 9e9, -9e9]; for (const m of malhas.values()) for (let i = 0; i < m.pos.length; i += 9){ const x = m.pos[i], y = m.pos[i + 1], z = m.pos[i + 2], u = x * c + z * s, v = z * c - x * s, nu = m.nor[i] * c + m.nor[i + 2] * s, nv = m.nor[i + 2] * c - m.nor[i] * s; for (const q of planos){ const [d, k, f, g] = q.e === 'y' ? [y, m.nor[i + 1], u, v] : q.e === 'u' ? [u, nu, v, y] : [v, nv, u, y]; if (k * q.s < .75 || Math.abs(d - q.v) > .06) continue; const r = q.r; if (f < r[0]) r[0] = f; if (f > r[1]) r[1] = f; if (g < r[2]) r[2] = g; if (g > r[3]) r[3] = g; } }
+  const lado = e => { const a = planos.filter(p => p.e === e && p.s > 0 && p.n > 420).map(p => p.v), b = planos.filter(p => p.e === e && p.s < 0 && p.n > 420).map(p => p.v); if (a.length && b.length){ const i = Math.min(...a), f = Math.max(...b); if (f - i > .8) return [i, f, true]; } const l = (e === 'u' ? U : Z).sort((x, y) => x - y), q = Math.floor(l.length * .012); return [l[q], l[l.length - 1 - q], false]; }, a = lado('u'), b = lado('v'); U.sort((x, y) => x - y); Z.sort((x, y) => x - y);
+  const q = Math.floor(U.length * .006), u0 = Math.min(U[q], a[0]) - .15, u1 = Math.max(U[U.length - 1 - q], a[1]) + .15, v0 = Math.min(Z[q], b[0]) - .15, v1 = Math.max(Z[Z.length - 1 - q], b[1]) + .15, T = 560, L = Math.max(u1 - u0, v1 - v0), ex = T / L, ox = (L - (u1 - u0)) / 2 - u0, oy = (L - (v1 - v0)) / 2 - v0, cv = new OffscreenCanvas(T, T), x = cv.getContext('2d'); x.fillStyle = '#0c1113'; x.fillRect(0, 0, T, T);
+  const p0 = piso ?? O[1] + .6, z = Math.max(2, V * ex * 1.2), cl = [[], [], []]; for (const m of malhas.values()) for (let i = 0; i < m.pos.length; i += 3){ const h = m.pos[i + 1] - p0; if (h > 2.1) continue; cl[h < .12 ? 0 : h < 1.25 ? 1 : 2].push((m.pos[i] * c + m.pos[i + 2] * s + ox) * ex, (m.pos[i + 2] * c - m.pos[i] * s + oy) * ex); }
+  ['#26444a', 'rgba(255,106,61,.5)', 'rgba(243,245,244,.35)'].forEach((f, j) => { x.fillStyle = f; for (let i = 0; i < cl[j].length; i += 2) x.fillRect(cl[j][i] - z / 2, cl[j][i + 1] - z / 2, z, z); }); x.strokeStyle = '#f3f5f4'; x.lineWidth = 5; x.lineCap = 'round'; for (const [e, w, o] of [['u', a, b], ['v', b, a]]) if (w[2]) for (const t of [w[0], w[1]]){ x.beginPath(); if (e === 'u'){ x.moveTo((t + ox) * ex, (o[0] + oy) * ex); x.lineTo((t + ox) * ex, (o[1] + oy) * ex); } else { x.moveTo((o[0] + ox) * ex, (t + oy) * ex); x.lineTo((o[1] + ox) * ex, (t + oy) * ex); } x.stroke(); }
+  const bmp = cv.transferToImageBitmap(); postMessage({t: 'info', n, area: n * V * V, piso, teto, ang, planos, sala: [a, b], tr: {c, s, ox, oy, ex, T}, bmp}, [bmp]);
+}
+const uv0 = i => { const c = Math.cos(ang), s = Math.sin(ang), mx = O[0] + NX * V / 2, mz = O[2] + NZ * V / 2; return (i ? mz * c - mx * s : mx * c + mz * s) - 7.8; };
+function trabalha(ms){ const t = performance.now(); for (const c of sujos){ sujos.delete(c); extrai(c); if (performance.now() - t > ms) break; } }
+function segue(){ timer = 0; trabalha(12); if (sujos.size) timer = setTimeout(segue, 25); }
+function obst([x, y, z]){ if (piso === null) return 0; let n = 0; const r = .42, a = Math.ceil(r / V), ix = (x - O[0]) / V | 0, iz = (z - O[2]) / V | 0, y0 = Math.max(1, (piso + .3 - O[1]) / V | 0), y1 = Math.min(NY - 2, (y + .1 - O[1]) / V | 0); for (let k = -a; k <= a; k++) for (let i = -a; i <= a; i++){ if (i * i + k * k > a * a) continue; const X = ix + i, Z = iz + k; if (X < 1 || Z < 1 || X > NX - 2 || Z > NZ - 2) continue; for (let j = y0; j <= y1; j++){ const q = X + j * NX + Z * SZ; if (W[q] >= WM && D[q] < 0 && D[q] > -30000) n++; } } return n; }
+function ply(){ let nv = 0, nf = 0; for (const m of malhas.values()){ nv += m.pos.length / 3; nf += m.idx.length / 3; } const cab = new TextEncoder().encode(`ply\nformat binary_little_endian 1.0\nelement vertex ${nv}\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nelement face ${nf}\nproperty list uchar int vertex_indices\nend_header\n`), b = new ArrayBuffer(cab.length + nv * 15 + nf * 13), u = new Uint8Array(b), d = new DataView(b); u.set(cab); let o = cab.length; for (const m of malhas.values()){ const p = alinha(m); for (let i = 0; i < p.length; i += 3){ for (let k = 0; k < 3; k++) d.setFloat32(o + k * 4, p[i + k], true); u.set(m.cor.subarray(i, i + 3), o + 12); o += 15; } } let base = 0; for (const m of malhas.values()){ for (let i = 0; i < m.idx.length; i += 3){ u[o] = 3; for (let k = 0; k < 3; k++) d.setInt32(o + 1 + k * 4, m.idx[i + k] + base, true); o += 13; } base += m.pos.length / 3; } return b; }
+onmessage = e => {
+  const d = e.data;
+  if (d.t === 'zera') zera(d.o);
+  else if (d.t === 'prof'){ const t = performance.now(); if (d.cor) cor = d.cor; integra(d); trabalha(10); if (sujos.size && !timer) timer = setTimeout(segue, 25); if (performance.now() - tAna > 1600){ tAna = performance.now(); analisa(); } postMessage({t: 'ok', ms: performance.now() - t}); }
+  else if (d.t === 'fim'){ while (sujos.size) trabalha(200); analisa(); for (const [c, m] of malhas) envia(c, m); postMessage({t: 'pronto'}); }
+  else if (d.t === 'cab') postMessage({t: 'obst', n: obst(d.p)});
+  else if (d.t === 'ply'){ const b = ply(); postMessage({t: 'ply', b}, [b]); }
+};
+</script>
 <script type="module">
 /* Visão MR, modo óculos. Baseado na ideia do SK Vision (MIT, Sudhakaran_roni). Código deste arquivo: MIT. */
 import * as THREE from 'three';
@@ -113,7 +220,7 @@ const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + 
 const LS = {get(k, d){ try { return JSON.parse(localStorage.getItem('vmr-' + k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem('vmr-' + k, JSON.stringify(v)); } catch {} }};
 
 /* ---------- ajustes ---------- */
-const PADRAO = {tela: 6.5, lente: 62, ipd: 63, dist: 42, k: 1, zoom: 1, fov: 67, res: 1, flip: false};
+const PADRAO = {tela: 6.5, lente: 62, ipd: 63, dist: 42, k: 1, zoom: 1, fov: 72, fovA: 108, res: 1, flip: false, olhar: false};
 const cfg = {...PADRAO, ...LS.get('cfg', {})};
 const SL = [
   ['tela', 'Tamanho da tela', 5, 7.5, .1, v => v.toFixed(1).replace('.', ',') + ' polegadas', 'Está na caixa ou na ficha do celular'],
@@ -122,16 +229,18 @@ const SL = [
   ['dist', 'Lente até a tela', 34, 60, 1, v => v + ' mm', 'Maior deixa a imagem mais estreita'],
   ['k', 'Correção da curvatura', 0, 2, .05, v => Math.round(v * 100) + '%', 'Linhas retas devem parecer retas'],
   ['zoom', 'Ampliar a imagem', 1, 1.6, .05, v => Math.round(v * 100) + '%', 'Preenche mais a visão, mas pode enjoar'],
-  ['fov', 'Abertura da câmera', 50, 90, 1, v => v + '°', 'Só vale quando não há ARCore'],
+  ['fovA', 'Abertura da ultra-angular', 85, 124, 1, v => v + '°', 'Na visão ampla. O app mede sozinho; mexa só se as janelas escorregarem'],
+  ['fov', 'Abertura da lente comum', 50, 90, 1, v => v + '°', 'Na visão ampla, quando a ultra-angular não abre'],
   ['res', 'Nitidez', .6, 1.4, .1, v => Math.round(v * 100) + '%', 'Diminua se a imagem travar ou esquentar']];
 function sliders(){
   $('#sls').innerHTML = SL.map(([k, n, a, b, s, f, h]) => `<label class="sl"><span>${n}</span><b id="v_${k}">${f(+cfg[k])}</b><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"><small>${h}</small></label>`).join('');
-  for (const [k, , , , , f] of SL) $('#s_' + k).oninput = e => { cfg[k] = +e.target.value; $('#v_' + k).textContent = f(cfg[k]); LS.set('cfg', cfg); };
-  $('#flip').checked = cfg.flip;
+  for (const [k, , , , , f] of SL) $('#s_' + k).oninput = e => { cfg[k] = +e.target.value; if (k === 'fov' || k === 'fovA') cfg.fl = {}; $('#v_' + k).textContent = f(cfg[k]); LS.set('cfg', cfg); };
+  $('#flip').checked = cfg.flip; $('#olhar').checked = cfg.olhar;
 }
 sliders();
 $('#flip').onchange = e => { cfg.flip = e.target.checked; LS.set('cfg', cfg); };
-$('#bPad').onclick = () => { Object.assign(cfg, PADRAO); LS.set('cfg', cfg); sliders(); };
+$('#olhar').onchange = e => { cfg.olhar = e.target.checked; LS.set('cfg', cfg); };
+$('#bPad').onclick = () => { Object.assign(cfg, PADRAO, {fl: {}, lenteNome: ''}); LS.set('cfg', cfg); sliders(); };
 const st = t => { $('#st').textContent = t; };
 
 /* ---------- renderizador ---------- */
@@ -145,14 +254,14 @@ const NEAR = .05, FAR = 60, T = 1.2;                       // cada olho enxerga 
 const zera = () => { renderer.resetState(); renderer.setClearColor(0x090d0f, 1); };
 let modo = 'oculos', fonte = null, rodando = false, eyes = null;
 let P = {x: .66, y: .37, cx: 0, cy: 0};                     // abertura da câmera (tangentes) no referencial da câmera
-let theta = 0;                                              // giro entre a câmera e a cabeça: 0 ou ±90 graus
+const Zp = V3(0, 0, 1); let theta = 0;                                              // giro entre a câmera e a cabeça: 0 ou ±90 graus
 const uEye = {value: 0};
 
 /* imagem da câmera: malha que ganha relevo quando há profundidade */
-const GW = 64, GH = 64, NG = (GW + 1) * (GH + 1);
+const GW = 40, GH = 40, NG = (GW + 1) * (GH + 1);
 const camTex = new THREE.Texture(); camTex.minFilter = camTex.magFilter = THREE.LinearFilter; camTex.generateMipmaps = false;
 const vidCam = new THREE.VideoTexture($('#cam'));
-const bgGeo = new THREE.PlaneGeometry(2, 2, GW, GH), bgPos = bgGeo.attributes.position, dSuave = new Float32Array(NG).fill(3), dNovo = new Float32Array(NG);
+const bgGeo = new THREE.PlaneGeometry(2, 2, GW, GH), bgPos = bgGeo.attributes.position, dSuave = new Float32Array(NG).fill(3);
 const bg = new THREE.Mesh(bgGeo, new THREE.ShaderMaterial({uniforms: {map: {value: null}, flip: {value: 0}, luz: {value: 1}}, depthWrite: true,
   vertexShader: `varying vec2 u;void main(){u=uv;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;vec4 b=projectionMatrix*vec4(m.xyz*1.06+vec3(0.,0.,-.05),1.);gl_Position.z=b.z/b.w*gl_Position.w;}`,
   fragmentShader: `varying vec2 u;uniform sampler2D map;uniform float flip,luz;void main(){vec2 c=vec2(u.x,flip>.5?1.-u.y:u.y);vec2 e=smoothstep(0.,.03,u)*smoothstep(0.,.03,1.-u);gl_FragColor=vec4(mix(vec3(.035,.05,.06),texture2D(map,c).rgb*luz,e.x*e.y),1.);}`}));
@@ -160,7 +269,7 @@ bg.frustumCulled = false; bg.renderOrder = -100; bg.onAfterRender = () => { if (
 const segD = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(px - a[0] - dx * k, py - a[1] - dy * k); };
 let relSujo = true;
 function relevo(){                                          // profundidade do ambiente, com as mãos trazidas para a distância real delas
-  relSujo = false; const cx = opc.cam3d ? maos.map(m => { const g = m.tan.map(t => giro(t[0], t[1], theta)); g.push([g[0][0] * 2.2 - g[9][0] * 1.2, g[0][1] * 2.2 - g[9][1] * 1.2]); const X = g.map(q => q[0]), Y = g.map(q => q[1]), f = m.tam * .3; return {g, f, z: m.z, x0: Math.min(...X) - f, x1: Math.max(...X) + f, y0: Math.min(...Y) - f, y1: Math.max(...Y) + f}; }) : [];
+  relSujo = false; if (mapa.caixa && !mapa.ligado && fonte === 'xr' && opc.cam3d) profCaixa(); const cx = opc.cam3d && !fase ? maos.map(m => { const g = m.W.map(w => camT(w)); g.push([g[0][0] * 2.2 - g[9][0] * 1.2, g[0][1] * 2.2 - g[9][1] * 1.2]); const X = g.map(q => q[0]), Y = g.map(q => q[1]), f = D2(g[0], g[9]) * .3; return {g, f, z: (g[0][2] + g[5][2] + g[17][2]) / 3, x0: Math.min(...X) - f, x1: Math.max(...X) + f, y0: Math.min(...Y) - f, y1: Math.max(...Y) + f}; }) : [];
   for (let j = 0, n = 0; j <= GH; j++) for (let i = 0; i <= GW; i++, n++){
     let d = opc.cam3d && temProf ? dSuave[n] : 3; const x = (i / GW * 2 - 1) * P.x + P.cx, y = (1 - j / GH * 2) * P.y + P.cy;
     for (const h of cx) if (x > h.x0 && x < h.x1 && y > h.y0 && y < h.y1 && OSSOB.some(([a, b]) => segD(x, y, h.g[a], h.g[b]) < h.f)) d = Math.min(d, h.z);
@@ -181,7 +290,7 @@ const pos = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMateri
     c=mix(c,vec3(.9,.16,.08),alerta*smoothstep(.15,.9,v)*.75);gl_FragColor=vec4(c,1.);}`}));
 const cenaPos = new THREE.Scene(), camPos = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); pos.frustumCulled = false; cenaPos.add(pos);
 function preparaOlhos(W, H){
-  const N = Math.round(1024 * cfg.res / 8) * 8, w = modo === 'oculos' ? N * 2 : Math.round(W * Math.min(1, 1600 / Math.max(W, H)) * cfg.res), h = modo === 'oculos' ? N : Math.round(H * Math.min(1, 1600 / Math.max(W, H)) * cfg.res);
+  const N = Math.round(1024 * cfg.res * qual / 8) * 8, w = modo === 'oculos' ? N * 2 : Math.round(W * Math.min(1, 1600 / Math.max(W, H)) * cfg.res), h = modo === 'oculos' ? N : Math.round(H * Math.min(1, 1600 / Math.max(W, H)) * cfg.res);
   if (eyes && eyes.width === w && eyes.height === h) return;
   eyes?.dispose(); eyes = new THREE.WebGLRenderTarget(w, h, {samples: 4, generateMipmaps: false}); eyes.scissorTest = true; pos.material.uniforms.t.value = eyes.texture;
 }
@@ -209,7 +318,7 @@ function imgTan(u, v){ const [nx, ny] = giro(2 * u - 1, 1 - 2 * v, theta); retur
 function dirDe(t, out){ return out.set(t[0], t[1], -1).applyQuaternion(head.quaternion).normalize(); }
 
 /* ---------- captura da câmera do AR (para mãos e cores do mapa) ---------- */
-const cap = {w: 0, h: 0, rt: null, pbo: null, sync: null, t: 0, img: null, inv: new THREE.Matrix4(), invN: new THREE.Matrix4(), th: 0, nova: false};
+const cap = {w: 0, h: 0, rt: null, pbo: null, sync: null, t: 0, img: null, inv: new THREE.Matrix4(), invN: new THREE.Matrix4(), q: new THREE.Quaternion(), qN: new THREE.Quaternion(), p: V3(), pN: V3(), th: 0, nova: false};
 const capMat = new THREE.ShaderMaterial({depthTest: false, uniforms: {map: {value: null}, flip: {value: 0}, r: {value: new THREE.Vector2(1, 0)}}, vertexShader: `varying vec2 n;void main(){n=vec2(position.x,-position.y);gl_Position=vec4(position.xy,0.,1.);}`,
   fragmentShader: `varying vec2 n;uniform sampler2D map;uniform float flip;uniform vec2 r;void main(){vec2 v=vec2(r.x*n.x-r.y*n.y,r.y*n.x+r.x*n.y)*.5+.5;if(flip>.5)v.y=1.-v.y;gl_FragColor=vec4(texture2D(map,v).rgb,1.);}`});
 const cenaCap = new THREE.Scene(), mCap = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), capMat); mCap.frustumCulled = false; cenaCap.add(mCap);
@@ -218,151 +327,151 @@ function captura(now){
     const s = gl.clientWaitSync(cap.sync, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return;
     gl.deleteSync(cap.sync); cap.sync = null; const buf = new Uint8ClampedArray(cap.w * cap.h * 4);
     gl.bindBuffer(gl.PIXEL_PACK_BUFFER, cap.pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, buf); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
-    cap.img = new ImageData(buf, cap.w, cap.h); cap.inv.copy(cap.invN); cap.nova = true; return;
+    cap.img = new ImageData(buf, cap.w, cap.h); cap.inv.copy(cap.invN); cap.q.copy(cap.qN); cap.p.copy(cap.pN); cap.nova = true; return;
   }
-  if (now - cap.t < ritmo) return; cap.t = now;
+  if (now - cap.t < (maos.length ? 26 : 80) || fase === 'scan' && now - cap.t < 180) return; cap.t = now;
   const vert = Math.abs(theta) > .1, a = vert ? P.y / P.x : P.x / P.y, w = a >= 1 ? 384 : Math.round(384 * a), h = a >= 1 ? Math.round(384 / a) : 384;
   if (w !== cap.w || h !== cap.h){ cap.w = w; cap.h = h; cap.rt?.dispose(); cap.rt = new THREE.WebGLRenderTarget(w, h, {depthBuffer: false, generateMipmaps: false}); if (cap.pbo) gl.deleteBuffer(cap.pbo); cap.pbo = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, cap.pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); }
   capMat.uniforms.map.value = camTex; capMat.uniforms.flip.value = +cfg.flip; capMat.uniforms.r.value.set(Math.cos(theta), Math.sin(theta));
   renderer.setRenderTarget(cap.rt); renderer.render(cenaCap, camPos);
   gl.bindBuffer(gl.PIXEL_PACK_BUFFER, cap.pbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
   cap.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); cap.th = theta;
-  cap.invN.compose(visao.position, visao.quaternion, V3(1, 1, 1)).invert();
-}
-const _c = V3();
-function corEm(x, y, z){                                    // cor da câmera em um ponto do ambiente
-  if (!cap.img) return null; _c.set(x, y, z).applyMatrix4(cap.inv); if (_c.z > -.1) return null;
-  const [hx, hy] = giro((_c.x / -_c.z - P.cx) / P.x, (_c.y / -_c.z - P.cy) / P.y, -cap.th); if (Math.abs(hx) > .98 || Math.abs(hy) > .98) return null;
-  const i = ((((1 - hy) / 2 * cap.h) | 0) * cap.w + (((hx + 1) / 2 * cap.w) | 0)) * 4, d = cap.img.data; return [d[i], d[i + 1], d[i + 2]];
+  cap.qN.copy(visao.quaternion); cap.pN.copy(visao.position); cap.invN.compose(visao.position, visao.quaternion, V3(1, 1, 1)).invert();
 }
 
-/* ---------- mapa do ambiente ---------- */
-const VX = .05, MAX = 40000, CMIN = 3;
-const mapa = {n: 0, idx: new Map(), keys: new Int32Array(MAX), cnt: new Float32Array(MAX), pos: new Float32Array(MAX * 3), col: new Float32Array(MAX * 3), ligado: true, estilo: 0, piso: null, medida: '', t: 0, up: 0, rr: 0, sujo: false, passos: []};
-const ESTILOS = ['Cores reais', 'Relevo', 'Oculto'];
-const mGeo = new THREE.BufferGeometry();
-mGeo.setAttribute('position', new THREE.BufferAttribute(mapa.pos, 3).setUsage(THREE.DynamicDrawUsage)); mGeo.setAttribute('cor', new THREE.BufferAttribute(mapa.col, 3).setUsage(THREE.DynamicDrawUsage)); mGeo.setAttribute('cnt', new THREE.BufferAttribute(mapa.cnt, 1).setUsage(THREE.DynamicDrawUsage)); mGeo.setDrawRange(0, 0);
-const mMat = new THREE.ShaderMaterial({uniforms: {px: {value: 512}, est: {value: 0}, esp: {value: 0}, luz: {value: 1}, piso: {value: -1.5}, cam: {value: new THREE.Matrix4()}, ab: {value: new THREE.Vector4()}},
-  vertexShader: `attribute vec3 cor;attribute float cnt;varying vec3 c;varying float redondo;uniform float px,est,esp,piso,luz;uniform mat4 cam;uniform vec4 ab;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;float h=clamp((position.y-piso)/2.4,0.,1.);
-    c=(est<.5?cor:mix(mix(vec3(.12,.5,.62),vec3(.98,.86,.55),smoothstep(0.,.5,h)),vec3(1.,.42,.24),smoothstep(.5,1.,h)))*luz;
-    vec4 v=cam*vec4(position,1.);vec2 q=abs((v.xy/-v.z-ab.zw)/ab.xy);bool dentro=esp<.5&&v.z<0.&&max(q.x,q.y)<.97;redondo=dentro||est>.5?1.:0.;
-    gl_PointSize=max(2.,px*projectionMatrix[1][1]*${VX}*(redondo>.5?.3:1.3)/-m.z);if(cnt<${CMIN}.||(dentro&&est<.5&&cnt>7.))gl_Position=vec4(9.,9.,9.,1.);}`,
-  fragmentShader: `varying vec3 c;varying float redondo;void main(){vec2 d=gl_PointCoord-.5;if(redondo>.5&&dot(d,d)>.25)discard;gl_FragColor=vec4(c,1.);}`});
-const mPts = new THREE.Points(mGeo, mMat); mPts.frustumCulled = false; mundo.add(mPts);
-const chave = (x, y, z) => ((x + 512 & 1023) << 20) | ((y + 512 & 1023) << 10) | (z + 512 & 1023);
-function poe(x, y, z){
-  const k = chave(Math.floor(x / VX), Math.floor(y / VX), Math.floor(z / VX)); let i = mapa.idx.get(k); const p = mapa.pos, c = mapa.col;
-  if (i === undefined){ if (mapa.n >= MAX) return; i = mapa.n++; mapa.idx.set(k, i); mapa.keys[i] = k; mapa.cnt[i] = 0; p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = .6; }
-  const n = mapa.cnt[i] = Math.min(30, mapa.cnt[i] + 1), a = 1 / Math.min(n, 10); p[i * 3] = lerp(p[i * 3], x, a); p[i * 3 + 1] = lerp(p[i * 3 + 1], y, a); p[i * 3 + 2] = lerp(p[i * 3 + 2], z, a);
-  const q = corEm(x, y, z); if (q) for (let m = 0; m < 3; m++) c[i * 3 + m] = lerp(c[i * 3 + m], q[m] / 255, n < 2 ? 1 : .3);
+/* ---------- mapa do ambiente (a conta pesada roda em outro processo) ---------- */
+const mapa = {w: null, m: new Map(), ligado: false, ocup: 0, estilo: 0, piso: null, teto: null, planos: [], ang: 0, medida: '', area: 0, tr: null, bmp: null, ms: 0, obst: 0, corT: 0, tem: false}, ESTILOS = ['Cores reais', 'Relevo', 'Oculto'];
+const mMat = new THREE.ShaderMaterial({side: THREE.DoubleSide, uniforms: {est: {value: 0}, esp: {value: 0}, luz: {value: 1}, scan: {value: 0}, piso: {value: -1.5}, cam: {value: new THREE.Matrix4()}, ab: {value: new THREE.Vector4()}},
+  vertexShader: `attribute vec3 cor;varying vec3 c,w,v;uniform mat4 cam;void main(){c=cor;w=position;v=(cam*vec4(position,1.)).xyz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+  fragmentShader: `varying vec3 c,w,v;uniform float est,esp,luz,scan,piso;uniform vec4 ab;void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));vec2 q=abs((v.xy/-v.z-ab.zw)/ab.xy);bool dentro=esp<.5&&v.z<0.&&max(q.x,q.y)<.985;
+    vec3 g=abs(fract(w/.12)-.5);vec3 p=step(.46,g)*(1.-step(.8,abs(n)));float rede=max(p.x,max(p.y,p.z));
+    if(dentro&&(scan<.5||rede<.5))discard;float h=clamp((w.y-piso)/2.4,0.,1.),s=.55+.45*abs(dot(n,normalize(vec3(.4,.8,.45))));
+    vec3 r=mix(mix(vec3(.1,.42,.52),vec3(.95,.84,.56),smoothstep(0.,.5,h)),vec3(.96,.4,.24),smoothstep(.5,1.,h))*s;gl_FragColor=vec4(dentro?vec3(.5,.84,1.):(est<.5?c:r)*luz,1.);}`});
+const gMapa = new THREE.Group(); mundo.add(gMapa);
+const casca = new THREE.Mesh(new THREE.BufferGeometry(), mMat); casca.visible = false; casca.frustumCulled = false; mundo.add(casca);
+function fazCasca(){                                        // fundo neutro nas partes da sala que não foram vistas, no lugar de buracos pretos
+  const k = mapa.caixa; casca.visible = !!k; if (!k) return; const g = new THREE.BoxGeometry(k.u1 - k.u0 + .1, k.y1 - k.y0 + .1, k.v1 - k.v0 + .1).toNonIndexed(), p = g.attributes.position, c = Math.cos(mapa.ang), s = Math.sin(mapa.ang), mu = (k.u0 + k.u1) / 2, mv = (k.v0 + k.v1) / 2, cor = new Uint8Array(p.count * 3); for (let i = 0; i < p.count; i++){ const u = p.getX(i) + mu, v = p.getZ(i) + mv; p.setXYZ(i, u * c - v * s, p.getY(i) + (k.y0 + k.y1) / 2, u * s + v * c); cor.set([38, 48, 52], i * 3); } g.setAttribute('cor', new THREE.BufferAttribute(cor, 3, true)); casca.geometry.dispose(); casca.geometry = g;
 }
-function tira(i){
-  const u = --mapa.n; mapa.idx.delete(mapa.keys[i]); if (i === u) return;
-  mapa.keys[i] = mapa.keys[u]; mapa.cnt[i] = mapa.cnt[u]; mapa.idx.set(mapa.keys[i], i); for (let m = 0; m < 3; m++){ mapa.pos[i * 3 + m] = mapa.pos[u * 3 + m]; mapa.col[i * 3 + m] = mapa.col[u * 3 + m]; }
+function processo(src){ return new Worker(URL.createObjectURL(new Blob([src], {type: 'text/javascript'}))); }
+function ligaMapa(){
+  if (mapa.w) return; const w = mapa.w = processo($('#w_mapa').textContent);
+  w.onerror = e => { console.warn('mapa:', e.message); mapa.ligado = false; };
+  w.onmessage = ({data: d}) => {
+    if (d.t === 'ok'){ mapa.ocup--; mapa.ms = lerp(mapa.ms || d.ms, d.ms, .2); }
+    else if (d.t === 'malha'){
+      let m = mapa.m.get(d.c); if (!d.idx.length){ if (m){ gMapa.remove(m); m.geometry.dispose(); mapa.m.delete(d.c); } return; }
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(d.pos, 3)); g.setAttribute('cor', new THREE.BufferAttribute(d.cor, 3, true)); g.setIndex(new THREE.BufferAttribute(d.pos.length < 196605 ? new Uint16Array(d.idx) : d.idx, 1)); g.computeBoundingSphere();
+      if (m){ m.geometry.dispose(); m.geometry = g; } else { m = new THREE.Mesh(g, mMat); gMapa.add(m); mapa.m.set(d.c, m); } mapa.tem = true;
+    } else if (d.t === 'info'){ mapa.area = d.area; if (d.bmp){ mapa.bmp?.close(); Object.assign(mapa, {bmp: d.bmp, tr: d.tr, piso: d.piso, teto: d.teto, planos: d.planos, ang: d.ang}); const f = v => v.toFixed(1).replace('.', ','), [a, b] = d.sala, l = [a[1] - a[0], b[1] - b[0]].sort((x, y) => y - x); mapa.medida = `cerca de ${f(l[0])} × ${f(l[1])} m`; mapa.completa = a[2] && b[2] && d.piso !== null; mapa.caixa = mapa.completa ? {u0: a[0], u1: a[1], v0: b[0], v1: b[1], y0: d.piso, y1: d.teto ?? d.piso + 2.7} : null; mapa.alt = d.teto !== null && d.piso !== null ? `altura ${f(d.teto - d.piso)} m` : ''; } if (jMapa.visible) pMapa.redesenha(); }
+    else if (d.t === 'pronto'){ relSujo = true; fazCasca(); if (mapa.caixa && !mapa.ligado) try { ses?.pauseDepthSensing?.(); } catch {} if (rodando && !fase) avisa(mapa.medida ? 'Mapa pronto: ' + mapa.medida : 'Mapa ainda pequeno. Escaneie mais', 4); if (jMapa.visible) pMapa.redesenha(); }
+    else if (d.t === 'obst'){ const a = d.n > 60 ? 1 : 0; if (a && !mapa.obst) bip(220, .15); mapa.obst = a; }
+    else if (d.t === 'ply') baixa(new Blob([d.b], {type: 'application/octet-stream'}), 'mapa.ply');
+  };
 }
-const mV = new THREE.Matrix4(), mI = new THREE.Matrix4(), _v = V3();
-function mapeia(now){
-  if (now - mapa.t < 125) return; mapa.t = now; mV.compose(visao.position, visao.quaternion, V3(1, 1, 1)); mI.copy(mV).invert();
-  const perto = maos.length ? .85 : .45;
-  for (let j = 0, n = 0; j <= GH; j++) for (let i = 0; i <= GW; i++, n++){
-    const d = dNovo[n]; if (d < perto || d > 5 || i === GW || j === GH) continue; if (Math.abs(dNovo[n + 1] - d) > .12 * d || Math.abs(dNovo[n + GW + 1] - d) > .12 * d) continue;
-    _v.set(((i / GW * 2 - 1) * P.x + P.cx) * d, ((1 - j / GH * 2) * P.y + P.cy) * d, -d).applyMatrix4(mV); poe(_v.x, _v.y, _v.z);
-  }
-  for (let m = 0; m < 1500 && mapa.n; m++){                // apaga o que sumiu: se a câmera vê através, não está mais ali
-    if (mapa.rr >= mapa.n) mapa.rr = 0; const i = mapa.rr++; _v.fromArray(mapa.pos, i * 3).applyMatrix4(mI); const z = -_v.z; if (z < .4 || z > 4.5) continue;
-    const nx = (_v.x / z - P.cx) / P.x, ny = (_v.y / z - P.cy) / P.y; if (Math.abs(nx) > .95 || Math.abs(ny) > .95) continue;
-    const d = dNovo[Math.round((1 - ny) / 2 * GH) * (GW + 1) + Math.round((nx + 1) / 2 * GW)]; if (d > z * 1.12 + .2 && (mapa.cnt[i] -= 2) <= 0) tira(i);
-  }
-  mapa.sujo = true;
-}
+function limpaMapa(){ for (const m of mapa.m.values()){ gMapa.remove(m); m.geometry.dispose(); } mapa.m.clear(); mapa.bmp?.close(); Object.assign(mapa, {bmp: null, tr: null, piso: null, teto: null, planos: [], medida: '', alt: '', area: 0, obst: 0, tem: false, ocup: 0, novo: true, completa: false, caixa: null}); }
+const piso = () => mapa.piso ?? visaoInicialY - 1.45; let visaoInicialY = 0, tCab = 0;
 function mapaTela(now){
-  if (mapa.sujo && now - mapa.up > 240){ mapa.up = now; mapa.sujo = false; mGeo.setDrawRange(0, mapa.n); for (const k of ['position', 'cor', 'cnt']) mGeo.attributes[k].needsUpdate = true; achaPiso(); }
-  mPts.visible = mapa.estilo < 2 && mapa.n > 0 && !esfera.visible; mMat.uniforms.est.value = mapa.estilo; mMat.uniforms.esp.value = +(ambiente === 2); mMat.uniforms.luz.value = ambiente === 1 ? .16 : ambiente === 2 ? 1 : .8; mMat.uniforms.cam.value.copy(visao.matrixWorld).invert(); mMat.uniforms.ab.value.set(P.x, P.y, P.cx, P.cy); mMat.uniforms.piso.value = piso(); mMat.uniforms.px.value = eyes ? eyes.height / 2 : 512;
+  gMapa.visible = (mapa.estilo < 2 || mapa.ligado) && !esfera.visible; casca.visible = gMapa.visible && !!mapa.caixa && !mapa.ligado && ambiente !== 2; const u = mMat.uniforms; u.est.value = mapa.estilo; u.esp.value = +(ambiente === 2); u.luz.value = ambiente === 1 ? .16 : ambiente === 2 ? 1 : .85; u.scan.value = +mapa.ligado; u.piso.value = piso(); u.cam.value.copy(visao.matrixWorld).invert(); u.ab.value.set(P.x, P.y, P.cx, P.cy);
+  if (mapa.w && mapa.tem && !fase && now - tCab > 220){ tCab = now; mapa.w.postMessage({t: 'cab', p: head.position.toArray()}); }
 }
-const piso = () => mapa.piso ?? visaoInicialY - 1.45; let visaoInicialY = 0;
-function achaPiso(){
-  const h = new Float32Array(120); let m = 0; for (let i = 0; i < mapa.n; i++) if (mapa.cnt[i] >= CMIN){ const b = Math.floor((mapa.pos[i * 3 + 1] - head.position.y + 3) / .05); if (b >= 0 && b < 120) h[b]++; }
-  for (let b = 0; b < 48; b++) m = Math.max(m, h[b]); if (m < 60) return;            // só abaixo de 60 cm da cabeça
-  for (let b = 0; b < 48; b++) if (h[b] > m * .35){ const y = head.position.y - 3 + (b + .5) * .05; mapa.piso = mapa.piso === null ? y : lerp(mapa.piso, y, .3); break; }
+function planta(c, x0, y0, S, eu){
+  c.save(); c.beginPath(); c.roundRect(x0, y0, S, S, 14); c.clip(); c.fillStyle = '#0c1113'; c.fillRect(x0, y0, S, S);
+  if (mapa.bmp){
+    c.drawImage(mapa.bmp, x0, y0, S, S); const r = mapa.tr, k = S / r.T, tela = p => [x0 + (p.x * r.c + p.z * r.s + r.ox) * r.ex * k, y0 + (p.z * r.c - p.x * r.s + r.oy) * r.ex * k];
+    if (eu){ const [X, Y] = tela(head.position), [X2, Y2] = tela(V3(0, 0, -.5).applyQuaternion(head.quaternion).add(head.position)); c.strokeStyle = c.fillStyle = '#7fd6ff'; c.lineWidth = 5; c.beginPath(); c.moveTo(X, Y); c.lineTo(X2, Y2); c.stroke(); c.beginPath(); c.arc(X, Y, 9, 0, 7); c.fill(); }
+    c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); c.moveTo(x0 + 18, y0 + S - 18); c.lineTo(x0 + 18 + r.ex * k, y0 + S - 18); c.stroke(); c.fillStyle = '#fff'; c.font = `600 ${S / 22}px Roboto,sans-serif`; c.textAlign = 'left'; c.fillText('1 m', x0 + 18, y0 + S - 30);
+  } else { c.fillStyle = '#a5b0b5'; c.font = `500 ${S / 16}px Roboto,sans-serif`; c.textAlign = 'center'; (fonte === 'xr' ? ['Toque em Escanear', 'e olhe devagar em volta'] : ['O mapa só funciona no modo', '"Mapa do ambiente"']).forEach((q, i) => c.fillText(q, x0 + S / 2, y0 + S / 2 + (i - .3) * S / 12)); }
+  c.restore();
 }
-function mede(){                                            // retângulo mais justo em volta do que foi visto
-  const pts = []; const p0 = piso(); let alto = 0; const passo = Math.max(1, Math.floor(mapa.n / 2500));
-  for (let i = 0; i < mapa.n; i += passo) if (mapa.cnt[i] >= CMIN){ pts.push([mapa.pos[i * 3], mapa.pos[i * 3 + 2]]); alto = Math.max(alto, mapa.pos[i * 3 + 1] - p0); }
-  if (pts.length < 150){ mapa.medida = ''; return null; } let b = null;
-  for (let g = 0; g < 90; g += 5){ const a = g * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), X = pts.map(q => q[0] * c + q[1] * s).sort((x, y) => x - y), Z = pts.map(q => q[1] * c - q[0] * s).sort((x, y) => x - y), k = Math.floor(pts.length * .015), x0 = X[k], x1 = X[X.length - 1 - k], z0 = Z[k], z1 = Z[Z.length - 1 - k], ar = (x1 - x0) * (z1 - z0); if (!b || ar < b.ar) b = {ar, a, x0, x1, z0, z1}; }
-  const f = v => v.toFixed(1).replace('.', ','), l = [b.x1 - b.x0, b.z1 - b.z0].sort((x, y) => y - x); mapa.medida = `cerca de ${f(l[0])} × ${f(l[1])} m`; mapa.alto = alto; return b;
+
+/* ---------- escaneamento ---------- */
+let fase = null, modoFinal = 'oculos', podeProf = false; const scan = {t: 0, vel: 0, p0: V3(), tp: 0, parado: 0, dica: ''};
+function comeca(nova){ if (!podeProf) return avisa('Este aparelho não enviou profundidade'); ligaMapa(); if (nova || mapa.novo){ limpaMapa(); mapa.novo = false; mapa.w.postMessage({t: 'zera', o: visao.position.toArray()}); } try { ses?.resumeDepthSensing?.(); } catch {} mapa.ligado = true; scan.t = 0; scan.tp = 0; pMapa.redesenha(); }
+function conclui(){ mapa.ligado = false; mapa.w?.postMessage({t: 'fim'}); pMapa.redesenha(); }
+function guia(dt, now){                                     // dicas enquanto escaneia
+  scan.t += dt; if (now - scan.tp > 1500){ const d = visao.position.distanceTo(scan.p0); scan.parado = d < .06 ? scan.parado + 1 : 0; scan.p0.copy(visao.position); scan.tp = now; scan.dica = scan.vel > .9 ? 'Mais devagar' : !temProf && scan.t > 3 ? 'Mova o celular de um lado para o outro' : scan.parado > 2 ? 'Dê um passo para o lado: a profundidade precisa de movimento' : mapa.completa ? 'As quatro paredes já apareceram. Pode concluir' : 'Passe pelas paredes, pelo chão e pelos móveis'; const tx = `${scan.dica}`, m = `${Math.round(mapa.area)} m² vistos${mapa.medida && mapa.completa ? ', sala de ' + mapa.medida : ''}`; $('#sDica').textContent = tx; $('#sArea').textContent = m; if (!fase) avisa(tx, 1.7); }
 }
-function planta(ctx, x0, y0, S, eu){
-  const b = mede(); ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 14); ctx.clip(); ctx.fillStyle = '#0c1113'; ctx.fillRect(x0, y0, S, S);
-  if (b){
-    const c = Math.cos(b.a), s = Math.sin(b.a), L = Math.max(b.x1 - b.x0, b.z1 - b.z0) * 1.16, e = S / L, mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2, tela = (x, z) => [x0 + S / 2 + (x * c + z * s - mx) * e, y0 + S / 2 + (z * c - x * s - mz) * e], p0 = piso(), q = Math.max(2, VX * e * 1.15);
-    for (const alto of [false, true]) for (let i = 0; i < mapa.n; i++){ if (mapa.cnt[i] < CMIN) continue; const h = mapa.pos[i * 3 + 1] - p0; if (h > 2.1 || (h > .25) !== alto) continue; const [X, Y] = tela(mapa.pos[i * 3], mapa.pos[i * 3 + 2]); ctx.fillStyle = alto ? (h > 1.3 ? 'rgba(243,245,244,.5)' : 'rgba(255,106,61,.4)') : '#26444a'; ctx.fillRect(X - q / 2, Y - q / 2, q, q); }
-    if (eu){ const [X, Y] = tela(head.position.x, head.position.z), d = V3(0, 0, -1).applyQuaternion(head.quaternion), [X2, Y2] = tela(head.position.x + d.x * .5, head.position.z + d.z * .5); ctx.strokeStyle = ctx.fillStyle = '#7fd6ff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X2, Y2); ctx.stroke(); ctx.beginPath(); ctx.arc(X, Y, 9, 0, 7); ctx.fill(); }
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 + 18, y0 + S - 18); ctx.lineTo(x0 + 18 + e, y0 + S - 18); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = `600 ${S / 20}px Roboto,sans-serif`; ctx.textAlign = 'left'; ctx.fillText('1 m', x0 + 18, y0 + S - 28);
-  } else { ctx.fillStyle = '#a5b0b5'; ctx.font = `500 ${S / 16}px Roboto,sans-serif`; ctx.textAlign = 'center'; const l = temProf || fonte !== 'xr' && !rodando ? ['Olhe devagar em volta', 'para desenhar a planta'] : fonte === 'xr' ? ['Este celular ainda não', 'enviou profundidade'] : ['Mapear precisa do ARCore,', 'que não está ativo aqui']; l.forEach((q, i) => ctx.fillText(q, x0 + S / 2, y0 + S / 2 + (i - .3) * S / 12)); }
-  ctx.restore();
-}
-function limpaMapa(){ mapa.n = 0; mapa.idx.clear(); mapa.piso = null; mapa.medida = ''; mapa.sujo = true; }
-let obst = 0, tObst = 0;
-function obstaculo(now){
-  if (now - tObst < 250) return; tObst = now; let q = 0; const h = head.position, p0 = piso() + .3;
-  for (let i = 0; i < mapa.n; i++){ if (mapa.cnt[i] < 5) continue; const x = mapa.pos[i * 3] - h.x, y = mapa.pos[i * 3 + 1], z = mapa.pos[i * 3 + 2] - h.z; if (x * x + z * z < .2 && y > p0 && y < h.y + .15) q++; }
-  const a = q > 14 ? 1 : 0; if (a && !obst) bip(220, .15); obst = a;
-}
+function fimScan(ok){ if (fase !== 'scan') return; if (ok) conclui(); else { mapa.ligado = false; } fase = 'prep'; modo = modoFinal; interfaceAR(); prep = {t: 0, q: 0, min: modo === 'oculos' ? 7 : .3}; }
+function interfaceAR(){ ov.classList.toggle('st', modo === 'oculos'); ov.classList.toggle('sc', fase === 'scan'); }
 
 /* ---------- profundidade e superfícies ---------- */
-let temProf = false, tProf = 0, hitRes = null;
-function leProf(f, view, now){
-  if (now - tProf < 66) return; tProf = now; let di = null; try { di = f.getDepthInformation(view); } catch {} if (!di) return;
-  for (let j = 0, n = 0; j <= GH; j++) for (let i = 0; i <= GW; i++, n++){ let d = 0; try { d = di.getDepthInMeters(clamp(i / GW, .003, .997), clamp(j / GH, .003, .997)); } catch {} dNovo[n] = d; if (d > .1) dSuave[n] = lerp(dSuave[n], clamp(d, .3, 7), temProf ? .4 : 1); }
-  temProf = true; relSujo = true; if (mapa.ligado && !prep) mapeia(now);
+let temProf = false, tProf = 0, hitRes = null, rapido = 0; const NP = new Float32Array(150 * 84);
+function leitor(di){                                        // lê direto da memória; confere uma vez com o jeito oficial
+  const m = di.normDepthBufferFromNormView?.matrix, w = di.width, h = di.height, f = ses?.depthDataFormat; let a = null; try { a = f === 'float32' ? new Float32Array(di.data) : new Uint16Array(di.data); } catch {} const k = di.rawValueToMeters, dir = (u, v) => { try { return di.getDepthInMeters(clamp(u, .003, .997), clamp(v, .003, .997)); } catch { return 0; } };
+  if (!a || !m || a.length < w * h) return dir; const r = (u, v) => { const x = clamp((m[0] * u + m[4] * v + m[12]) * w | 0, 0, w - 1), y = clamp((m[1] * u + m[5] * v + m[13]) * h | 0, 0, h - 1); return a[y * w + x] * k; };
+  if (!rapido){ let ok = 0, n = 0; for (const u of [.13, .37, .61, .87]) for (const v of [.17, .43, .79]){ const p = dir(u, v), q = r(u, v); if (p > 0){ n++; if (Math.abs(p - q) < .06 * p) ok++; } } if (n > 5) rapido = ok >= n * .75 ? 1 : -1; } return rapido === 1 ? r : dir;
 }
+function leProf(f, view, now){
+  const quer = mapa.ligado, rel = !mapa.caixa && (opc.cam3d && !fase || pega && opc.ima); if (!quer && !rel || now - tProf < (quer ? 95 : 130)) return; tProf = now; let di = null; try { di = f.getDepthInformation(view); } catch {} if (!di) return; const r = leitor(di);
+  if (rel || !temProf) for (let j = 0, n = 0; j <= GH; j++) for (let i = 0; i <= GW; i++, n++){ const d = r(i / GW, j / GH); if (d > .1) dSuave[n] = lerp(dSuave[n], clamp(d, .3, 7), temProf ? .4 : 1); }
+  temProf = true; relSujo = true; if (!quer || mapa.ocup > 0 || scan.vel > 1.1) return;
+  const lento = rapido !== 1, gw = lento ? 40 : P.x >= P.y ? 150 : 84, gh = lento ? 40 : P.x >= P.y ? 84 : 150, g = new Float32Array(gw * gh); for (let j = 0, n = 0; j < gh; j++) for (let i = 0; i < gw; i++) g[n++] = r((i + .5) / gw, (j + .5) / gh);
+  for (const h of maos){ const q = h.W.map(w => camT(w)); let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const [x, y] of q){ x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } for (let j = 0, n = 0; j < gh; j++) for (let i = 0; i < gw; i++, n++){ const x = ((i + .5) / gw * 2 - 1) * P.x + P.cx, y = (1 - (j + .5) / gh * 2) * P.y + P.cy; if (x > x0 - .15 && x < x1 + .15 && y > y0 - .3 && y < y1 + .15 && g[n] < 1) g[n] = 0; } }
+  const M = new Float32Array(new THREE.Matrix4().compose(visao.position, visao.quaternion, V3(1, 1, 1)).elements), msg = {t: 'prof', g, gw, gh, P: {...P}, M}, tr = [g.buffer]; if (cap.img && cap.t !== mapa.corT){ mapa.corT = cap.t; const px = cap.img.data.slice(); msg.cor = {px, w: cap.w, h: cap.h, inv: new Float32Array(cap.inv.elements), th: cap.th, P: {...P}}; tr.push(px.buffer); }
+  mapa.ocup++; mapa.w.postMessage(msg, tr);
+}
+const _qi = new THREE.Quaternion();
+function profCaixa(){                                       // com a sala medida, a distância de cada ponto sai das paredes: sem tremor e sem custo
+  const k = mapa.caixa, c = Math.cos(mapa.ang), s = Math.sin(mapa.ang), e = new THREE.Matrix4().makeRotationFromQuaternion(visao.quaternion).elements, o = visao.position, ou = o.x * c + o.z * s, ov = o.z * c - o.x * s, ax = (p, d, a, b) => d > 1e-5 ? (b - p) / d : d < -1e-5 ? (a - p) / d : 99;
+  for (let j = 0, n = 0; j <= GH; j++) for (let i = 0; i <= GW; i++, n++){ const x = (i / GW * 2 - 1) * P.x + P.cx, y = (1 - j / GH * 2) * P.y + P.cy, X = e[0] * x + e[4] * y - e[8], Y = e[1] * x + e[5] * y - e[9], Z = e[2] * x + e[6] * y - e[10]; dSuave[n] = clamp(Math.min(ax(ou, X * c + Z * s, k.u0, k.u1), ax(ov, Z * c - X * s, k.v0, k.v1), ax(o.y, Y, k.y0, k.y1)), .5, 8); }
+}
+function camT(w, o = V3()){ o.copy(w).sub(visao.position).applyQuaternion(_qi.copy(visao.quaternion).invert()); const z = Math.max(.01, -o.z); return [o.x / z, o.y / z, z]; }      // ponto do ambiente -> imagem da câmera
 function profEm(nx, ny){ if (Math.abs(nx) > .97 || Math.abs(ny) > .97) return 0; return dSuave[Math.round((1 - ny) / 2 * GH) * (GW + 1) + Math.round((nx + 1) / 2 * GW)]; }
-function superficie(t){                                     // ponto e inclinação da superfície real na direção apontada
-  if (temProf){
-    const [tx, ty] = giro(t[0], t[1], theta), nx = (tx - P.cx) / P.x, ny = (ty - P.cy) / P.y, p = (a, b) => { const d = profEm(a, b); return d ? V3((a * P.x + P.cx) * d, (b * P.y + P.cy) * d, -d) : null; };
-    const o = p(nx, ny), a = p(nx - .1, ny), b = p(nx + .1, ny), c = p(nx, ny - .14), d = p(nx, ny + .14); if (!o || !a || !b || !c || !d) return null;
-    const n = b.sub(a).cross(d.sub(c)).normalize(); if (!isFinite(n.x)) return null; return {p: o.applyQuaternion(visao.quaternion).add(visao.position), n: n.applyQuaternion(visao.quaternion)};
-  }
+function superficie(dir){                                   // parede, chão ou móvel na direção apontada
+  let b = null; const c = Math.cos(mapa.ang), s = Math.sin(mapa.ang), o = head.position; for (const q of mapa.planos){ const n = q.e === 'y' ? V3(0, q.s, 0) : q.e === 'u' ? V3(c * q.s, 0, s * q.s) : V3(-s * q.s, 0, c * q.s), k = n.dot(dir); if (k > -.12) continue; const t = (q.v * q.s - n.dot(o)) / k; if (!(t > .4 && t < 6 && (!b || t < b.t))) continue; const p = o.clone().addScaledVector(dir, t), u = p.x * c + p.z * s, v = p.z * c - p.x * s, [f, g] = q.e === 'y' ? [u, v] : [q.e === 'u' ? v : u, p.y], m = .12; if (f > q.r[0] - m && f < q.r[1] + m && g > q.r[2] - m && g < q.r[3] + m) b = {t, n, p}; } if (b) return b;
+  if (temProf && fonte === 'xr'){ const v = dir.clone().applyQuaternion(_qi.copy(visao.quaternion).invert()); if (v.z < -.1){ const nx = (v.x / -v.z - P.cx) / P.x, ny = (v.y / -v.z - P.cy) / P.y, p = (a, b) => { const d = profEm(a, b); return d ? V3((a * P.x + P.cx) * d, (b * P.y + P.cy) * d, -d) : null; }, m = p(nx, ny), a = p(nx - .12, ny), e = p(nx + .12, ny), g = p(nx, ny - .12), d = p(nx, ny + .12); if (m && a && e && g && d){ const n = e.sub(a).cross(d.sub(g)).normalize(); if (isFinite(n.x)) return {p: m.applyQuaternion(visao.quaternion).add(visao.position), n: n.applyQuaternion(visao.quaternion)}; } } }
   return hitRes;
 }
 
-/* ---------- mãos ---------- */
-let hl = null, maos = [], ritmo = 55, tMao = 0, lastVid = -1, ts = 0, mostraMao = true, troca = LS.get('troca', false);
-async function carregaMaos(){
-  if (hl) return; const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', {FilesetResolver, HandLandmarker} = await import(base + '/vision_bundle.mjs'), files = await FilesetResolver.forVisionTasks(base + '/wasm');
-  const o = d => ({baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d}, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minTrackingConfidence: .5});
-  try { hl = await HandLandmarker.createFromOptions(files, o('GPU')); } catch { hl = await HandLandmarker.createFromOptions(files, o('CPU')); }
+/* ---------- giroscópio: mantém a imagem firme mesmo com a câmera atrasada ---------- */
+const giros = [], qX = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), E = new THREE.Euler(); let sensor = null, temGiro = false, atraso = 50; const vistos = [];
+function guardaGiro(q, t){ const a = performance.now(); if (!t || Math.abs(a - t) > 400) t = a; if (giros.length && t <= giros[giros.length - 1].t) return; const o = giros.length > 100 ? giros.shift() : {q: new THREE.Quaternion()}; o.t = t; o.q.copy(q); giros.push(o); }
+addEventListener('deviceorientation', e => { if (temGiro || e.alpha == null) return; const d = Math.PI / 180; E.set(e.beta * d, e.alpha * d, -e.gamma * d, 'YXZ'); guardaGiro(new THREE.Quaternion().setFromEuler(E).multiply(qX).multiply(new THREE.Quaternion().setFromAxisAngle(Zp, -(screen.orientation?.angle || 0) * d))); });
+function ligaGiro(){ giros.length = 0; temGiro = false; try { sensor = new RelativeOrientationSensor({frequency: 60, referenceFrame: 'screen'}); const q = new THREE.Quaternion(), z = new THREE.Quaternion(); sensor.addEventListener('reading', () => { temGiro = true; guardaGiro(z.copy(qX).multiply(q.fromArray(sensor.quaternion)), sensor.timestamp); }); sensor.addEventListener('error', () => { sensor = null; }); sensor.start(); } catch { sensor = null; } }
+function giroEm(t, o){ const n = giros.length; if (!n) return o.identity(); let i = n - 1; while (i > 0 && giros[i].t > t) i--; const a = giros[i], b = giros[Math.min(n - 1, i + 1)]; return b.t > a.t && t > a.t ? o.slerpQuaternions(a.q, b.q, Math.min(1, (t - a.t) / (b.t - a.t))) : o.copy(a.q); }
+const _g1 = new THREE.Quaternion(), _g2 = new THREE.Quaternion(); let tLag = 0;
+function mediaAtraso(t){                                    // descobre quantos ms a câmera chega depois do giroscópio
+  vistos.push({t, q: visao.quaternion.clone()}); if (vistos.length > 90) vistos.shift(); if (t - tLag < 1500 || vistos.length < 40) return; tLag = t; const a = []; let tot = 0; for (let i = 3; i < vistos.length; i += 3){ const g = vistos[i].q.angleTo(vistos[i - 3].q); tot += g; a.push([vistos[i - 3].t, vistos[i].t, g]); } if (tot < .5) return;
+  let b = null; for (let L = 0; L <= 160; L += 8){ let e = 0, n = 0; for (const [t0, t1, g] of a){ if (t0 - L < giros[0].t) continue; e += (giroEm(t0 - L, _g1).angleTo(giroEm(t1 - L, _g2)) - g) ** 2; n++; } if (n > 8 && (!b || e / n < b.e)) b = {e: e / n, L}; } if (b) atraso = lerp(atraso, b.L, .4);
 }
+function firma(t0){ return opc.firme && modo === 'oculos' && giros.length > 5 ? giroEm(t0, _g1).invert().multiply(giros[giros.length - 1].q) : _g1.identity(); }
+
+/* ---------- mãos (também em outro processo) ---------- */
+const hm = {w: null, pronto: false, ocup: false, ms: 0, n: 0, del: 'CPU', p: null}; let hl = null, maos = [], tMao = 0, lastVid = -1, ts = 0, mostraMao = true, troca = LS.get('troca', false), vistaMao = -1e9, ativo = 'D';
+const BASE = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', MODELO = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
+function carregaMaos(){
+  if (hm.w || hl) return; try { hm.w = processo($('#w_mao').textContent); } catch { return maosAqui(); } hm.w.onerror = () => maosAqui();
+  hm.w.onmessage = ({data: d}) => { if (d.pronto){ hm.pronto = true; hm.ocup = false; hm.n = 0; return; } if (d.erro){ console.warn('mãos:', d.erro); return maosAqui(); } hm.ocup = false; hm.ms = lerp(hm.ms || d.ms, d.ms, .15); if (++hm.n === 60 && hm.ms > 55 && hm.del === 'CPU'){ hm.del = 'GPU'; hm.pronto = false; hm.w.postMessage({ini: 1, del: 'GPU', base: BASE, modelo: MODELO}); } if (d.r && rodando) leMaos(d.r, performance.now(), hm.p); };
+  hm.w.postMessage({ini: 1, del: 'CPU', base: BASE, modelo: MODELO});
+}
+async function maosAqui(){ if (hl || hm.aqui) return; hm.aqui = true; hm.w?.terminate(); hm.w = null; hm.pronto = false; try { const {FilesetResolver, HandLandmarker} = await import(BASE + '/vision_bundle.mjs'), f = await FilesetResolver.forVisionTasks(BASE + '/wasm'), o = d => ({baseOptions: {modelAssetPath: MODELO, delegate: d}, runningMode: 'VIDEO', numHands: 2}); try { hl = await HandLandmarker.createFromOptions(f, o('GPU')); } catch { hl = await HandLandmarker.createFromOptions(f, o('CPU')); } } catch (e){ console.warn(e); avisa('Não consegui carregar o controle por mãos', 4); } hm.aqui = false; }
 const D2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), D3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
 const OSSOS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]], OSSOB = [...OSSOS, [0, 21]];
 function detecta(now){
-  if (!hl) return; let src = null;
-  if (fonte === 'xr'){ if (!cap.nova) return; cap.nova = false; src = cap.img; } else { const v = $('#cam'); if (v.readyState < 2 || v.currentTime === lastVid || now - tMao < ritmo) return; lastVid = v.currentTime; src = v; }
-  tMao = now; ts = Math.max(ts + 1, Math.round(now)); const t0 = performance.now(); let r; try { r = hl.detectForVideo(src, ts); } catch { return; }
-  ritmo = lerp(ritmo, clamp((performance.now() - t0) * 2.2, 45, 130), .15); leMaos(r, now);
+  if (!hm.pronto && !hl || hm.ocup || fase) return; const gap = hl ? 90 : maos.length ? 28 : mapa.ligado ? 160 : 90; if (now - tMao < gap) return;
+  const q0 = new THREE.Quaternion().setFromAxisAngle(Zp, theta); let img = null, p = null;
+  if (fonte === 'xr'){ if (!cap.nova) return; cap.nova = false; p = {q: cap.q.clone().multiply(q0), p: cap.p.clone()}; img = new ImageData(new Uint8ClampedArray(cap.img.data), cap.w, cap.h); }
+  else { const v = $('#cam'); if (v.readyState < 2 || v.currentTime === lastVid) return; lastVid = v.currentTime; p = {q: visao.quaternion.clone(), p: visao.position.clone()}; img = v; }
+  tMao = now; ts = Math.max(ts + 1, Math.round(now)); hm.p = p;
+  if (hl){ let r; const t = performance.now(); try { r = hl.detectForVideo(img, ts); } catch { return; } hm.ms = performance.now() - t; return leMaos(r, now, p); }
+  hm.ocup = true; if (img instanceof ImageData) hm.w.postMessage({img, ts}, [img.data.buffer]); else { const w = 384, h = Math.round(384 * (img.videoHeight || 9) / (img.videoWidth || 16)); createImageBitmap(img, {resizeWidth: w, resizeHeight: h, resizeQuality: 'low'}).then(b => hm.w.postMessage({img: b, ts}, [b])).catch(() => { hm.ocup = false; }); }
 }
-function leMaos(r, now){
-  const lados = r.handednesses || r.handedness || [], velhas = [...maos];
+function leMaos(r, now, ps){
+  const lados = r.handednesses || r.handedness || [], velhas = [...maos], inv = ps.q.clone().invert();
   maos = (r.landmarks || []).map((lm, i) => {
-    const w = r.worldLandmarks[i], tan = lm.map(p => imgTan(p.x, p.y)); let a = 0, b = 0;
-    for (const [x, y] of [[0, 5], [0, 17], [5, 17], [0, 9]]){ a += Math.hypot(w[x].x - w[y].x, w[x].y - w[y].y); b += D2(tan[x], tan[y]); }
-    const z = clamp(a / (b || 1), .15, 1.2), z0 = (w[0].z + w[5].z + w[17].z) / 3, n = lados[i]?.[0]?.categoryName, lado = n ? ((n === 'Left') !== troca ? 'E' : 'D') : '?', iv = velhas.reduce((q, m, j) => { const d = D2(m.tan[0], tan[0]); return d < .35 && (q < 0 || d < D2(velhas[q].tan[0], tan[0])) ? j : q; }, -1), v = iv < 0 ? null : velhas.splice(iv, 1)[0], k = v ? .6 : 1;
-    const J = tan.map((t, q) => { const d = Math.max(.1, z + w[q].z - z0), p = V3(t[0] * d, t[1] * d, -d); return v ? v.J[q].clone().lerp(p, k) : p; }), T2 = tan.map((t, q) => v ? [lerp(v.tan[q][0], t[0], .65), lerp(v.tan[q][1], t[1], .65)] : t);
-    const tam = D2(T2[0], T2[9]) || 1, pd = D2(T2[4], T2[8]) / tam, ext = (t, p) => D3(w[0], w[t]) > D3(w[0], w[p]) * 1.12, dedos = [[8, 6], [12, 10], [16, 14], [20, 18]];
-    return {J, tan: T2, lado, tam, pd, z: v ? lerp(v.z, z, .4) : z, pinca: v?.pinca ? pd < .5 : pd < .33, aponta: ext(8, 6) && !ext(12, 10) && !ext(16, 14) && pd > .42, aberta: pd > .6 && dedos.every(d => ext(...d)), punho: dedos.every(([t, p]) => D3(w[0], w[t]) < D3(w[0], w[p]))};
-  });
-  relSujo = true; maos.sort((a, b) => (b.lado === 'D') - (a.lado === 'D')); if (maos.length) vistaMao = now;
+    const w = r.worldLandmarks[i], tan = lm.map(p => imgTan(p.x, p.y)); let a = 0, b = 0; for (const [x, y] of [[0, 5], [0, 17], [5, 17], [0, 9]]){ a += Math.hypot(w[x].x - w[y].x, w[x].y - w[y].y); b += D2(tan[x], tan[y]); }
+    const zb = a / (b || 1); if (zb > 1.05) return null; const n = lados[i]?.[0]?.categoryName, lado = n ? ((n === 'Left') !== troca ? 'E' : 'D') : '?', z0 = (w[0].z + w[5].z + w[17].z) / 3;
+    const iv = velhas.reduce((q, m, j) => { const p = m.W[0].clone().sub(ps.p).applyQuaternion(inv), d = D2([p.x / -p.z, p.y / -p.z], tan[0]); return d < .35 && (q < 0 || d < q.d) ? Object.assign([j], {d}) : q; }, -1), v = iv === -1 ? null : velhas.splice(iv[0], 1)[0], z = clamp(v ? lerp(v.z, zb, .35) : zb, .15, 1.05);
+    const W = tan.map((t, q) => { const d = Math.max(.1, z + w[q].z - z0), p = V3(t[0] * d, t[1] * d, -d).applyQuaternion(ps.q).add(ps.p); return v ? v.W[q].clone().lerp(p, clamp(.22 + v.W[q].distanceTo(p) / d * 11, .22, 1)) : p; });      // parada: firme; rápida: sem atraso
+    const tam = D2(tan[0], tan[9]) || 1, pr = D2(tan[4], tan[8]) / tam, pd = v ? lerp(v.pd, pr, .7) : pr, ext = (t, p) => D3(w[0], w[t]) > D3(w[0], w[p]) * 1.12, dedos = [[8, 6], [12, 10], [16, 14], [20, 18]];
+    return {W, lado: v?.lado && v.lado !== '?' ? v.lado : lado, pd, z, pinca: v?.pinca ? pd < .5 : pd < .32, aponta: ext(8, 6) && !ext(12, 10) && !ext(16, 14) && pd > .42, aberta: pd > .6 && dedos.every(d => ext(...d)), punho: dedos.every(([t, p]) => D3(w[0], w[t]) < D3(w[0], w[p]))};
+  }).filter(Boolean);
+  if (maos.length){ vistaMao = now; if (!pega){ const quer = maos.find(m => m.pinca || m.aponta), at = maos.find(m => m.lado === ativo); if (quer && !(at && (at.pinca || at.aponta))) ativo = quer.lado; } maos.sort((a, b) => (b.lado === ativo) - (a.lado === ativo)); } relSujo = true;
 }
-let vistaMao = -1e9;
-const jG = new THREE.InstancedMesh(new THREE.SphereGeometry(.0045, 10, 8), new THREE.MeshBasicMaterial({color: 0xffffff, depthTest: false, transparent: true}), 42); jG.frustumCulled = false; jG.renderOrder = 90;
-const oG = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(OSSOS.length * 12), 3)), new THREE.LineBasicMaterial({color: 0x7fd6ff, depthTest: false, transparent: true, opacity: .85})); oG.frustumCulled = false; oG.renderOrder = 89; head.add(jG, oG);
+const jG = new THREE.InstancedMesh(new THREE.SphereGeometry(.0045, 8, 6), new THREE.MeshBasicMaterial({color: 0xffffff, depthTest: false, transparent: true}), 42); jG.frustumCulled = false; jG.renderOrder = 90;
+const oG = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(OSSOS.length * 12), 3)), new THREE.LineBasicMaterial({color: 0x7fd6ff, depthTest: false, transparent: true, opacity: .85})); oG.frustumCulled = false; oG.renderOrder = 89; mundo.add(jG, oG);
 const _m = new THREE.Matrix4();
-function pintaMaos(){
-  let n = 0, s = 0; const a = oG.geometry.attributes.position;
-  if (mostraMao) for (const m of maos){ for (const p of m.J) jG.setMatrixAt(n++, _m.makeTranslation(p.x, p.y, p.z)); for (const [i, j] of OSSOS){ a.setXYZ(s++, ...m.J[i].toArray()); a.setXYZ(s++, ...m.J[j].toArray()); } }
-  jG.count = n; jG.instanceMatrix.needsUpdate = true; oG.geometry.setDrawRange(0, s); a.needsUpdate = true;
-}
+function pintaMaos(){ let n = 0, s = 0; const a = oG.geometry.attributes.position; if (mostraMao && !fase) for (const m of maos){ for (const p of m.W) jG.setMatrixAt(n++, _m.makeTranslation(p.x, p.y, p.z)); for (const [i, j] of OSSOS){ a.setXYZ(s++, m.W[i].x, m.W[i].y, m.W[i].z); a.setXYZ(s++, m.W[j].x, m.W[j].y, m.W[j].z); } } jG.count = n; jG.instanceMatrix.needsUpdate = true; oG.geometry.setDrawRange(0, s); a.needsUpdate = true; }
 
 /* ---------- janelas ---------- */
 const janelas = [], alvos = [];
@@ -383,7 +492,7 @@ class Painel {
 }
 Painel.n = 0;
 function janela(nome, filhos, {az = 0, alt = 0, r = 1.4, ferr = false, vis = true} = {}){ const g = new THREE.Group(); g.userData = {nome, az, alt, r, ferr, janela: true}; for (const f of filhos){ const m = f.mesh || f; m.userData.raiz = g; g.add(m); if (f.mesh) alvos.push(m); } g.visible = vis; mundo.add(g); janelas.push(g); return g; }
-const opc = {cam3d: true, ocl: false, ima: true}; let ambiente = 0; const AMB = ['Sala', 'Cinema', 'Espaço'];
+const opc = {cam3d: true, ocl: false, ima: true, firme: true}; let ambiente = 0; const AMB = ['Sala', 'Cinema', 'Espaço'];
 
 /* tela de cinema */
 const vid = document.createElement('video'); vid.playsInline = true; vid.loop = true; vid.crossOrigin = 'anonymous'; const vidTex = new THREE.VideoTexture(vid); vidTex.minFilter = THREE.LinearFilter; vidTex.generateMipmaps = false; let temVid = false;
@@ -415,16 +524,16 @@ async function buscaClima(){
 
 /* painel do mapa */
 const pMapa = new Painel(.96, .6, p => {
-  planta(p.c, 24, 24, 552, true); p.txt('Mapa do ambiente', 600, 62, 40, {max: 340}); p.txt(mapa.medida || 'Ainda sem medida', 600, 112, 30, {cor: '#a5b0b5', peso: 400, max: 340}); p.txt(mapa.n.toLocaleString('pt-BR') + ' pontos', 600, 154, 30, {cor: '#a5b0b5', peso: 400});
-  p.botao(600, 196, 336, 84, mapa.ligado ? 'Pausar' : 'Continuar', 'mapaLiga', {on: mapa.ligado}); p.botao(600, 294, 336, 84, 'Ver: ' + ESTILOS[mapa.estilo], 'mapaEstilo', {px: 31}); p.botao(600, 392, 336, 84, 'Começar de novo', 'mapaLimpa'); p.botao(600, 490, 336, 84, 'Fechar', 'fecha:mapa');
+  planta(p.c, 24, 24, 552, true); p.txt('Mapa do ambiente', 600, 58, 40, {max: 340}); p.txt(mapa.medida || 'Ainda sem medida', 600, 106, 30, {cor: '#a5b0b5', peso: 400, max: 340}); p.txt([mapa.area ? Math.round(mapa.area) + ' m² vistos' : '', mapa.alt].filter(Boolean).join(', '), 600, 148, 28, {cor: '#a5b0b5', peso: 400, max: 340});
+  p.botao(600, 190, 336, 84, mapa.ligado ? 'Concluir' : mapa.tem ? 'Escanear mais' : 'Escanear', 'mapaLiga', {on: true}); p.botao(600, 290, 336, 84, 'Ver: ' + ESTILOS[mapa.estilo], 'mapaEstilo', {px: 31}); p.botao(600, 390, 336, 84, 'Começar de novo', 'mapaLimpa'); p.botao(600, 490, 336, 84, 'Fechar', 'fecha:mapa');
 });
 const jMapa = janela('mapa', [pMapa], {az: 46, alt: 2, r: 1.7});
 
 /* menu */
 const pMenu = new Painel(.84, .72, p => {
-  p.txt('Menu', 34, 54, 44, {peso: 700}); p.botao(660, 20, 156, 70, 'Fechar', 'fecha:menu', {px: 30});
-  const B = [['Tela', 'abre:tela', jTela.visible], ['Relógio', 'abre:relogio', jRel.visible], ['Mapa', 'abre:mapa', jMapa.visible], ['Desenhar', 'desenha', ferr === 'desenho'], ['Balões', 'joga', ferr === 'jogo'], ['Objeto 3D', 'objeto'], ['Ver: ' + AMB[ambiente], 'ambiente'], ['Câmera 3D', 'op:cam3d', opc.cam3d], ['Real na frente', 'op:ocl', opc.ocl], ['Grudar em paredes', 'op:ima', opc.ima], ['Trocar mãos', 'troca', troca], ['Mostrar mãos', 'mostraMao', mostraMao], ['Apagar objetos', 'limpaObj'], ['Centralizar', 'centraliza'], ['Sair', 'sair']];
-  B.forEach(([t, a, on], i) => p.botao(24 + (i % 3) * 268, 108 + Math.floor(i / 3) * 118, 256, 106, t, a, {on, px: 30}));
+  p.txt('Menu', 34, 54, 44, {peso: 700}); p.txt(`${fps} quadros/s${hm.ms ? ', mãos ' + Math.round(hm.ms) + ' ms' : ''}`, 180, 57, 28, {cor: '#a5b0b5', peso: 400, max: 460}); p.botao(660, 20, 156, 70, 'Fechar', 'fecha:menu', {px: 30});
+  const B = [['Tela', 'abre:tela', jTela.visible], ['Relógio', 'abre:relogio', jRel.visible], ['Mapa', 'abre:mapa', jMapa.visible], ['Desenhar', 'desenha', ferr === 'desenho'], ['Balões', 'joga', ferr === 'jogo'], [objs.length ? 'Mais objetos' : 'Objeto 3D', 'objeto'], ['Ver: ' + AMB[ambiente], 'ambiente'], ['Apagar objetos', 'limpaObj'], ['Câmera 3D', 'op:cam3d', opc.cam3d], ['Real na frente', 'op:ocl', opc.ocl], ['Grudar em paredes', 'op:ima', opc.ima], ['Imagem firme', 'op:firme', opc.firme], ['Mostrar mãos', 'mostraMao', mostraMao], fonte === 'cam' ? ['Trocar lente', 'lente'] : ['Trocar mãos', 'troca', troca], ['Centralizar', 'centraliza'], ['Sair', 'sair']];
+  B.forEach(([t, a, on], i) => p.botao(24 + (i % 3) * 268, 108 + Math.floor(i / 3) * 100, 256, 90, t, a, {on, px: 30}));
 });
 const jMenu = janela('menu', [pMenu], {az: 0, alt: -2, r: .95, ferr: true, vis: false});
 const pChip = new Painel(.24, .1, p => p.botao(10, 10, 220, 80, 'Menu', 'menu')), jChip = janela('chip', [pChip], {az: 0, alt: -34, r: .95, ferr: true});
@@ -443,22 +552,22 @@ const pJogo = new Painel(.62, .13, p => { p.txt(jogo.on ? `${jogo.pts} pontos, $
 function baloes(dt){
   if (jogo.on){ const a = Math.ceil(jogo.t); jogo.t -= dt; jogo.prox -= dt; if (jogo.prox <= 0){ jogo.prox = .75; const az = yaw0 + (Math.random() - .5) * 2, r = 1 + Math.random() * 1.2, m = new THREE.Mesh(gBal, new THREE.MeshPhongMaterial({color: CORES[Math.random() * 4 | 0], shininess: 90})); m.scale.y = 1.18; m.position.set(head.position.x - Math.sin(az) * r, head.position.y - .8, head.position.z - Math.cos(az) * r); m.userData.v = .22 + Math.random() * .22; mundo.add(m); jogo.b.push(m); }
     if (jogo.t <= 0){ jogo.on = false; if (jogo.pts > jogo.rec){ jogo.rec = jogo.pts; LS.set('rec', jogo.rec); } avisa(`Você estourou ${jogo.pts} balões`); bip(660, .2); } if (a !== Math.ceil(jogo.t)) pJogo.redesenha(); }
-  for (let i = jogo.b.length - 1; i >= 0; i--){ const m = jogo.b[i]; m.position.y += m.userData.v * dt; const alvo = jogo.on && pont.on && pont.tipo !== 'olhar' && raio.ray.distanceToPoint(m.position) < .12, tocou = jogo.on && maos.some(h => h.J[8].clone().applyMatrix4(head.matrixWorld).distanceTo(m.position) < .12); if (alvo || tocou){ jogo.pts++; bip(500 + jogo.pts * 12, .06); pJogo.redesenha(); } if (alvo || tocou || !jogo.on || m.position.y > head.position.y + 1.4){ mundo.remove(m); m.material.dispose(); jogo.b.splice(i, 1); } }
+  for (let i = jogo.b.length - 1; i >= 0; i--){ const m = jogo.b[i]; m.position.y += m.userData.v * dt; const alvo = jogo.on && pont.on && pont.tipo !== 'olhar' && raio.ray.distanceToPoint(m.position) < .12, tocou = jogo.on && maos.some(h => h.W[8].distanceTo(m.position) < .12); if (alvo || tocou){ jogo.pts++; bip(500 + jogo.pts * 12, .06); pJogo.redesenha(); } if (alvo || tocou || !jogo.on || m.position.y > head.position.y + 1.4){ mundo.remove(m); m.material.dispose(); jogo.b.splice(i, 1); } }
 }
 
 /* objetos, céu, avisos, mira */
 const objs = [], FORMAS = [() => new THREE.BoxGeometry(.16, .16, .16), () => new THREE.IcosahedronGeometry(.11, 0), () => new THREE.TorusKnotGeometry(.075, .026, 90, 12), () => new THREE.TorusGeometry(.09, .035, 16, 40)]; let nObj = 0;
-function criaObj(){ const s = superficie([0, -.05]), m = new THREE.Mesh(FORMAS[nObj % 4](), new THREE.MeshPhongMaterial({color: CORES[(nObj + 1) % 4], shininess: 80, flatShading: nObj % 4 === 1})); nObj++; m.userData = {obj: true, raiz: m}; const f = V3(0, -.05, -1).applyQuaternion(head.quaternion).normalize(); if (s && s.p.distanceTo(head.position) < 3) m.position.copy(s.p).addScaledVector(s.n, .11); else m.position.copy(head.position).addScaledVector(f, 1.1); mundo.add(m); objs.push(m); alvos.push(m); }
+function criaObj(){ const s = superficie(V3(0, -.05, -1).normalize().applyQuaternion(head.quaternion)), m = new THREE.Mesh(FORMAS[nObj % 4](), new THREE.MeshPhongMaterial({color: CORES[(nObj + 1) % 4], shininess: 80, flatShading: nObj % 4 === 1})); nObj++; m.userData = {obj: true, raiz: m}; const f = V3(0, -.05, -1).applyQuaternion(head.quaternion).normalize(); if (s && s.p.distanceTo(head.position) < 3) m.position.copy(s.p).addScaledVector(s.n, .11); else m.position.copy(head.position).addScaledVector(f, 1.1); mundo.add(m); objs.push(m); alvos.push(m); }
 const ceu = new THREE.Group(); { const n = 1400, p = new Float32Array(n * 3); for (let i = 0; i < n; i++){ const v = V3().randomDirection().multiplyScalar(40); p.set([v.x, v.y, v.z], i * 3); } ceu.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(p, 3)), new THREE.PointsMaterial({color: 0xdfe9ec, size: 2.2, sizeAttenuation: false}))); const g = new THREE.GridHelper(24, 24, 0x7fd6ff, 0x26444a); g.name = 'g'; ceu.add(g); ceu.visible = false; mundo.add(ceu); }
 const pAv = new Painel(.8, .1, p => p.txt(p.t || '', 400, 51, 36, {al: 'center', max: 750})); pAv.mesh.position.set(0, -.26, -1.15); pAv.mesh.material.depthTest = false; pAv.mesh.renderOrder = 95; pAv.mesh.visible = false; head.add(pAv.mesh); let tAv = 0;
-function avisa(t, s = 2.6){ pAv.mesh.scale.setScalar(modo === 'mao' ? Math.min(1, 2.6 * w0()) : 1); pAv.t = t; pAv.redesenha(); pAv.mesh.visible = true; tAv = s; }
+function avisa(t, s = 2.6){ pAv.mesh.scale.setScalar(modo === 'mao' ? Math.min(1, 2.6 * w0()) : 1); pAv.mesh.position.y = modo === 'oculos' ? -.5 : -.26; pAv.t = t; pAv.redesenha(); pAv.mesh.visible = true; tAv = s; }
 const mira = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({transparent: true, depthTest: false, uniforms: {p: {value: 0}, c: {value: new THREE.Color()}}, vertexShader: `varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `varying vec2 u;uniform float p;uniform vec3 c;void main(){float r=length(u),a=atan(u.x,u.y)/6.2831853+.5;a=fract(a+.5);float o=smoothstep(.44,.4,r)*smoothstep(.22,.26,r)*.95+smoothstep(.12,.08,r)*.9;float g=smoothstep(.96,.9,r)*smoothstep(.62,.68,r)*step(a,p);gl_FragColor=vec4(g>.01?vec3(1.,.42,.24):c,max(o,g));}`})); mira.renderOrder = 99; mira.visible = false; mundo.add(mira);
 let ac = null; function bip(f = 520, d = .05){ try { ac ??= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {} }
 
 /* ---------- posição das janelas ---------- */
 let yaw0 = 0;
 function yaw(){ const f = V3(0, 0, -1).applyQuaternion(head.quaternion); return Math.atan2(-f.x, -f.z); }
-function coloca(g, y = yaw0){ let {az, alt, r} = g.userData; if (temProf && g === jTela && Math.abs(y - yaw()) < .3){ const d = profEm(0, 0); if (d > .8) r = Math.min(r, d - .12); } const a = y - az * Math.PI / 180, b = alt * Math.PI / 180; g.position.set(head.position.x - Math.sin(a) * Math.cos(b) * r, head.position.y + Math.sin(b) * r, head.position.z - Math.cos(a) * Math.cos(b) * r); const w = g === jTela ? 1.6 : g.children[0].userData.painel.w; g.scale.setScalar(modo === 'mao' ? Math.min(1, 1.8 * r * w0() / w) : 1); olha(g); }
+function coloca(g, y = yaw0){ let {az, alt, r} = g.userData; if (fonte === 'xr' && g === jTela && Math.abs(y - yaw()) < .3){ const f = superficie(V3(0, 0, -1).applyQuaternion(head.quaternion)), d = f ? f.p.distanceTo(head.position) : 0; if (d > .8) r = Math.min(r, d - .12); } const a = y - az * Math.PI / 180, b = alt * Math.PI / 180; g.position.set(head.position.x - Math.sin(a) * Math.cos(b) * r, head.position.y + Math.sin(b) * r, head.position.z - Math.cos(a) * Math.cos(b) * r); const w = g === jTela ? 1.6 : g.children[0].userData.painel.w; g.scale.setScalar(modo === 'mao' ? Math.min(1, 1.8 * r * w0() / w) : 1); olha(g); }
 const w0 = () => 1 / mono.projectionMatrix.elements[0];
 const olha = g => g.lookAt(head.position.x, g.position.y + (head.position.y - g.position.y) * .6, head.position.z);
 function centraliza(){ yaw0 = yaw(); visaoInicialY = head.position.y; janelas.forEach(g => coloca(g)); esfera.rotation.y = yaw0; ceu.getObjectByName('g').position.set(head.position.x, piso(), head.position.z); }
@@ -472,140 +581,147 @@ const atos = {
   ambiente: () => { ambiente = (ambiente + 1) % 3; ceu.visible = ambiente === 2; bg.visible = ambiente !== 2; bg.material.uniforms.luz.value = ambiente === 1 ? .16 : 1; pMenu.redesenha(); },
   op: k => { opc[k] = !opc[k]; relSujo = true; pMenu.redesenha(); },
   troca: () => { troca = !troca; LS.set('troca', troca); pMenu.redesenha(); }, mostraMao: () => { mostraMao = !mostraMao; pMenu.redesenha(); }, centraliza: () => { centraliza(); avisa('Centralizado'); }, sair: () => sai(),
-  mapaLiga: () => { mapa.ligado = !mapa.ligado; pMapa.redesenha(); }, mapaEstilo: () => { mapa.estilo = (mapa.estilo + 1) % 3; pMapa.redesenha(); }, mapaLimpa: () => { limpaMapa(); pMapa.redesenha(); },
+  lente: () => trocaLente(), mapaLiga: () => { if (fonte !== 'xr') return avisa('Entre pelo modo Mapa do ambiente'); if (mapa.ligado) conclui(); else comeca(false); }, mapaEstilo: () => { mapa.estilo = (mapa.estilo + 1) % 3; pMapa.redesenha(); }, mapaLimpa: () => { if (fonte === 'xr') comeca(true); },
   vidPlay: () => { if (!temVid) return avisa('Escolha um vídeo antes de entrar'); vid.paused ? vid.play().catch(() => avisa('O navegador bloqueou o vídeo')) : vid.pause(); }, vidMenos: () => { if (vid.duration < 1e6) vid.currentTime = Math.max(0, vid.currentTime - 10); }, vidMais: () => { if (vid.duration < 1e6) vid.currentTime += 10; }, vidSom: () => { vid.muted = !vid.muted; }, vidFmt: () => formato((uFmt.value + 1) % 6)
 };
 function clica(p, i){ const b = p.bt[i]; if (!b) return; bip(); const [a, x] = b.ato.split(':'); atos[a]?.(x); }
 
-/* ---------- mira, clique e arrasto ---------- */
-const raio = new THREE.Raycaster(), pont = {on: false, tipo: '', t: [0, 0], z: .5, pinca: false, antes: false}; let foco = null, dwell = 0, feito = null, pega = null, tAb = 0, tPu = 0, toque = null, pulso = false, lib = true;
-const dirP = V3();
+/* ---------- mira, clique e arrasto (só pela mão) ---------- */
+const raio = new THREE.Raycaster(), pont = {on: false, tipo: '', dir: V3(0, 0, -1), z: .5, pinca: false, antes: false}; let foco = null, dwell = 0, feito = null, pega = null, tAb = 0, tPu = 0, toque = null, pulso = false, lib = true; const focos = [], _p = V3();
 function interage(dt, now){
-  const h = maos[0]; pont.antes = pont.pinca;
-  if (toque){ pont.on = true; pont.tipo = 'toque'; pont.t = toque.t; pont.z = .5; pont.pinca = toque.baixo; }
-  else if (h && now - vistaMao < 350){ pont.on = true; pont.tipo = h.aponta ? 'dedo' : 'mao'; const a = h.aponta ? h.tan[8] : [(h.tan[4][0] + h.tan[8][0]) / 2, (h.tan[4][1] + h.tan[8][1]) / 2]; pont.t = [lerp(pont.t[0], a[0], .5), lerp(pont.t[1], a[1], .5)]; pont.z = h.z; pont.pinca = h.pinca; }
-  else { if (now - vistaMao > 350 && maos.length){ maos = []; relSujo = true; } pont.pinca = false; if (modo === 'oculos' && now - vistaMao > 900){ pont.on = true; pont.tipo = 'olhar'; pont.t = [0, 0]; } else pont.on = false; }
-  mira.visible = pont.on; if (!pont.on){ solta(); foca(null); return; }
-  raio.ray.origin.copy(head.position); dirDe(pont.t, dirP); raio.ray.direction.copy(dirP);
+  const h = maos[0]; pont.antes = pont.pinca; const antes = pont.on ? pont.tipo : '';
+  if (toque){ pont.on = true; pont.tipo = 'toque'; dirDe(toque.t, pont.dir); pont.z = .5; pont.pinca = toque.baixo; }
+  else if (h && now - vistaMao < 400){ pont.on = true; pont.tipo = h.aponta ? 'dedo' : 'mao'; if (h.aponta) _p.copy(h.W[8]); else _p.copy(h.W[4]).add(h.W[8]).multiplyScalar(.5); _p.sub(head.position).normalize(); if (!antes || antes === 'toque' || antes === 'olhar') pont.dir.copy(_p); else pont.dir.lerp(_p, 1 - Math.exp(-dt * 26)).normalize(); pont.z = h.z; pont.pinca = h.pinca; }
+  else { if (now - vistaMao > 400 && maos.length){ maos = []; relSujo = true; } pont.pinca = false; pont.on = false; if (cfg.olhar && modo === 'oculos' && now - vistaMao > 1500){ pont.on = true; pont.tipo = 'olhar'; pont.dir.set(0, 0, -1).applyQuaternion(head.quaternion); } }
+  mira.visible = pont.on; if (!pont.on){ solta(); foca(null); pulso = false; return; }
+  const dirP = pont.dir; raio.ray.origin.copy(head.position); raio.ray.direction.copy(dirP);
   const hits = raio.intersectObjects(alvos.filter(o => visivel(o) && (ferr === 'ui' || o.userData.raiz?.userData.ferr)), false), hit = hits[0], pn = hit?.object.userData.painel, bi = pn && hit.uv ? pn.acha(hit.uv) : -1;
-  if (!pont.pinca && !pega) foca(pn && bi >= 0 ? {p: pn, i: bi} : null);
-  // apontar ou olhar parado clica
-  let prog = 0; if (foco && !pont.pinca && (pont.tipo === 'dedo' || pont.tipo === 'olhar')){ const id = foco.p.id + '/' + foco.i, lim = pont.tipo === 'olhar' ? 1.2 : .6; if (feito !== id){ dwell += dt; prog = dwell / lim; if (dwell > lim){ feito = id; dwell = 0; clica(foco.p, foco.i); } } } else { dwell = 0; if (!foco) feito = null; }
-  if (pulso){ pulso = false; if (foco) clica(foco.p, foco.i); else if (hit?.object === tela) atos.vidPlay(); }
-  // pinça
-  if (pont.pinca && !pont.antes){ if (foco) clica(foco.p, foco.i); else if (ferr === 'ui' && hit?.object.userData.raiz) agarra(hit.object.userData.raiz, h); }
+  if (!pont.pinca && !pega) foca(pn && bi >= 0 ? {p: pn, i: bi} : null); focos.push({t: now, f: pont.pinca ? null : foco}); while (focos.length && now - focos[0].t > 320) focos.shift();
+  // apontar parado clica
+  let prog = 0; if (foco && !pont.pinca && (pont.tipo === 'dedo' || pont.tipo === 'olhar')){ const id = foco.p.id + '/' + foco.i, lim = pont.tipo === 'olhar' ? 1.3 : .75; if (feito !== id){ dwell += dt; prog = dwell / lim; if (dwell > lim){ feito = id; dwell = 0; clica(foco.p, foco.i); } } } else { dwell = 0; if (!foco) feito = null; }
+  if (pulso){ pulso = false; if (foco) clica(foco.p, foco.i); }
+  // pinça: vale o botão que estava na mira um instante antes, porque fechar os dedos desloca a mão
+  if (pont.pinca && !pont.antes){ const a = pont.tipo === 'mao' || pont.tipo === 'dedo' ? focos.find(q => q.f && now - q.t < 260 && now - q.t > 60 && visivel(q.f.p.mesh)) : null, f = a?.f || foco; if (f){ foca(f); clica(f.p, f.i); } else if (ferr === 'ui' && hit?.object.userData.raiz) agarra(hit.object.userData.raiz); }
   if (!pont.pinca && pont.antes) solta();
-  if (pont.pinca && ferr === 'desenho' && !foco && h && pont.tipo !== 'toque') risca(h.J[4].clone().add(h.J[8]).multiplyScalar(.5).applyQuaternion(head.quaternion).add(head.position)); else if (pont.pinca && ferr === 'desenho' && !foco && pont.tipo === 'toque') risca(head.position.clone().addScaledVector(dirP, .6)); else ult = null;
+  if (pont.pinca && ferr === 'desenho' && !foco) risca(h && pont.tipo !== 'toque' ? h.W[4].clone().add(h.W[8]).multiplyScalar(.5) : head.position.clone().addScaledVector(dirP, .6)); else ult = null;
   if (pega && pont.pinca) arrasta();
-  // mira na superfície atingida
-  const d = pega ? pega.g.position.distanceTo(head.position) : hit ? hit.distance : pont.tipo === 'olhar' ? 1.6 : 1.4; mira.position.copy(head.position).addScaledVector(dirP, d * .985); mira.quaternion.copy(head.quaternion); mira.scale.setScalar(d * (pont.pinca ? .034 : .05)); mira.material.uniforms.p.value = prog; mira.material.uniforms.c.value.set(foco || pont.pinca ? '#7fd6ff' : '#ffffff'); if (pont.tipo === 'toque') mira.visible = pont.pinca;
-  // mão aberta abre o menu, punho fecha
+  const d = pega ? pega.g.position.distanceTo(head.position) : hit ? hit.distance : 1.4; mira.position.copy(head.position).addScaledVector(dirP, d * .985); mira.quaternion.copy(head.quaternion); mira.scale.setScalar(d * (pont.pinca ? .034 : .05)); mira.material.uniforms.p.value = prog; mira.material.uniforms.c.value.set(foco || pont.pinca ? '#7fd6ff' : '#ffffff'); if (pont.tipo === 'toque') mira.visible = pont.pinca;
   if (h && pont.tipo !== 'toque'){ if (maos.some(m => m.aberta) && !pont.pinca && !foco){ tAb += dt; if (tAb > .7 && lib){ lib = false; if (!jMenu.visible){ abre('menu', true); bip(620); } } } else { tAb = 0; lib = true; } if (maos.some(m => m.punho)){ tPu += dt; if (tPu > .4 && jMenu.visible){ abre('menu', false); tPu = 0; } } else tPu = 0; }
 }
 const visivel = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
 function foca(f){ if (foco?.p === f?.p && foco?.i === f?.i) return; if (foco && foco.p !== f?.p) foco.p.passa(-1); if (f) f.p.passa(f.i); foco = f; dwell = 0; if (!f) feito = null; }
-function agarra(g){ const r = g.position.distanceTo(head.position), j = !!g.userData.janela; pega = {g, r, z: pont.z, j, off: g.position.clone().sub(V3().copy(head.position).addScaledVector(dirP, r)), s: g.scale.x, duas: 0}; bip(420, .03); }
+function agarra(g){ const r = g.position.distanceTo(head.position), j = !!g.userData.janela; pega = {g, r, z: pont.z, j, off: g.position.clone().sub(V3().copy(head.position).addScaledVector(pont.dir, r)), s: g.scale.x, duas: 0}; bip(420, .03); }
 function solta(){ pega = null; }
 function arrasta(){
-  const m2 = maos[1]; if (m2?.pinca && maos[0]){ const c = m => [(m.tan[4][0] + m.tan[8][0]) / 2, (m.tan[4][1] + m.tan[8][1]) / 2], d = D2(c(maos[0]), c(m2)); if (!pega.duas){ pega.duas = d; pega.s = pega.g.scale.x; } pega.g.scale.setScalar(clamp(pega.s * d / pega.duas, .3, 4)); } else pega.duas = 0;
-  const r = clamp(pega.r * Math.pow(pont.z / pega.z, 1.6), .35, 8), g = pega.g, s = pega.j && opc.ima ? superficie(pont.t) : null;
-  if (s && Math.abs(s.n.y) < .35 && s.p.distanceTo(head.position) < 5 && s.p.distanceTo(head.position) > .9 && r > s.p.distanceTo(head.position) * .7){ g.position.lerp(s.p.clone().addScaledVector(s.n, .05), .35); const q = g.quaternion.clone(); s.n.y = 0; g.lookAt(g.position.clone().add(s.n)); g.quaternion.slerp(q, .65); pega.parede = true; return; }
-  g.position.lerp(V3().copy(head.position).addScaledVector(dirP, r).addScaledVector(pega.off, r / pega.r), .45); if (pega.j) olha(g);
+  const m2 = maos[1]; if (m2?.pinca && maos[0]){ const d = maos[0].W[8].distanceTo(m2.W[8]); if (!pega.duas){ pega.duas = d; pega.s = pega.g.scale.x; } pega.g.scale.setScalar(clamp(pega.s * d / pega.duas, .3, 4)); } else pega.duas = 0;
+  const r = clamp(pega.r * Math.pow(pont.z / pega.z, 1.6), .35, 8), g = pega.g, s = pega.j && opc.ima ? superficie(pont.dir) : null, ds = s ? s.p.distanceTo(head.position) : 0;
+  if (s && Math.abs(s.n.y) < .35 && ds < 5 && ds > .9 && r > ds * .7){ g.position.lerp(s.p.clone().addScaledVector(s.n, .05), .35); const q = g.quaternion.clone(), n = s.n.clone().setY(0); g.lookAt(g.position.clone().add(n)); g.quaternion.slerp(q, .65); return; }
+  g.position.lerp(V3().copy(head.position).addScaledVector(pont.dir, r).addScaledVector(pega.off, r / pega.r), .45); if (pega.j) olha(g);
 }
 const ov = $('#ov');
 function tToque(e){ const x = e.clientX / innerWidth * 2 - 1, y = 1 - e.clientY / innerHeight * 2, m = mono.projectionMatrix.elements; return [(x + m[8]) / m[0], (y + m[9]) / m[5]]; }
-ov.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (modo === 'oculos'){ pulso = true; return; } toque = {t: tToque(e), baixo: false}; requestAnimationFrame(() => {}); const q = toque; setTimeout(() => { if (toque === q) q.baixo = true; }, 40); });
+ov.addEventListener('pointerdown', e => { if (e.target.closest('button') || fase === 'scan') return; if (modo === 'oculos'){ pulso = true; return; } const q = toque = {t: tToque(e), baixo: false}; setTimeout(() => { if (toque === q) q.baixo = true; }, 40); });
 ov.addEventListener('pointermove', e => { if (toque) toque.t = tToque(e); });
 for (const t of ['pointerup', 'pointercancel']) ov.addEventListener(t, () => { const q = toque; if (!q) return; if (!q.baixo) q.baixo = true; setTimeout(() => { q.baixo = false; setTimeout(() => { if (toque === q) toque = null; }, 60); }, 70); });
 addEventListener('beforexrselect', e => e.preventDefault()); addEventListener('keydown', e => { if (rodando && ['Enter', ' ', 'MediaPlayPause'].includes(e.key)){ e.preventDefault(); pulso = true; } });
 let gpAntes = false; function controle(){ let b = false; try { for (const g of navigator.getGamepads()) if (g?.buttons.some(q => q.pressed)) b = true; } catch {} if (b && !gpAntes) pulso = true; gpAntes = b; }
 
 /* ---------- quadro a quadro ---------- */
-let ant = 0, tSeg = 0, quadros = 0, fps = 0, prep = null;
-const qAnt = new THREE.Quaternion();
+let ant = 0, tSeg = 0, quadros = 0, fps = 0, prep = null, qual = 1, ruins = 0; const qAnt = new THREE.Quaternion(), qVel = new THREE.Quaternion();
 function prepara(dt){                                       // espera a pessoa encaixar o celular e parar de mexer
   prep.t += dt; const a = head.quaternion.angleTo(qAnt); if (a > .12){ qAnt.copy(head.quaternion); prep.q = 0; } else prep.q += dt; const pitch = Math.asin(clamp(V3(0, 0, -1).applyQuaternion(head.quaternion).y, -1, 1));
-  if (prep.t > prep.min && prep.q > 2 && Math.abs(pitch) < .6 || prep.t > 60){ prep = null; centraliza(); janelas.forEach(j => { j.visible = j.userData.eraVis; }); bip(660, .15); avisa(modo === 'mao' ? 'Pronto! Toque ou use as mãos' : hl ? 'Pronto! Abra a mão para ver o menu' : 'Pronto! Olhe para um botão e espere', 5); }
-  else if (!pAv.mesh.visible || tAv < .5) avisa('Encaixe o celular e olhe para frente', 3);
+  if (prep.t > prep.min && prep.q > (modo === 'oculos' ? 2 : .2) && Math.abs(pitch) < .6 || prep.t > 60){ prep = null; fase = null; centraliza(); janelas.forEach(j => { j.visible = j.userData.eraVis; }); bip(660, .15); avisa(modo === 'mao' ? 'Pronto! Toque ou use as mãos' : 'Pronto! Abra a mão para ver o menu', 5); }
+  else if (!pAv.mesh.visible || tAv < .5) avisa(modo === 'oculos' ? 'Encaixe o celular e olhe para frente' : 'Olhe para frente', 3);
 }
 function passo(now, alvo, W, H){
-  const real = Math.min(1, (now - ant) / 1000 || .016), dt = Math.min(.1, real); ant = now; quadros++; head.updateMatrixWorld(); visao.updateMatrixWorld();
-  controle(); detecta(now); if (prep) prepara(real); else { interage(dt, now); baloes(dt); if (mapa.n && fonte === 'xr') obstaculo(now); }
-  pintaMaos(); mapaTela(now); for (const o of objs) if (pega?.g !== o) o.rotation.y += dt * .5; if (tAv > 0 && (tAv -= dt) <= 0) pAv.mesh.visible = false; const al = pos.material.uniforms.alerta; al.value = lerp(al.value, obst, .15);
-  if (now - tSeg > 1000){ fps = Math.round(quadros * 1000 / (now - tSeg)); tSeg = now; quadros = 0; if (jMapa.visible && !prep) pMapa.redesenha(); if (new Date().getSeconds() < 2) pRel.redesenha(); $('#oInfo').textContent = `${fps} quadros/s${maos.length ? ', mão vista' : hl ? '' : ', mãos carregando'}${mapa.n ? ', ' + mapa.n.toLocaleString('pt-BR') + ' pontos' : ''}`; }
+  const real = Math.min(1, (now - ant) / 1000 || .016), dt = Math.min(.1, real); ant = now; quadros++; head.updateMatrixWorld(); visao.updateMatrixWorld(); scan.vel = lerp(scan.vel, visao.quaternion.angleTo(qVel) / Math.max(.004, real), .25); qVel.copy(visao.quaternion);
+  controle(); detecta(now); if (mapa.ligado) guia(dt, now); if (fase === 'prep') prepara(real); else if (!fase){ interage(dt, now); baloes(dt); } if (!fase && (maos.length || mapa.caixa && fonte === 'xr')) relSujo = true;
+  pintaMaos(); mapaTela(now); for (const o of objs) if (pega?.g !== o) o.rotation.y += dt * .5; if (tAv > 0 && (tAv -= dt) <= 0) pAv.mesh.visible = false; const al = pos.material.uniforms.alerta; al.value = lerp(al.value, fase ? 0 : mapa.obst, .15);
+  if (now - tSeg > 1000){ fps = Math.round(quadros * 1000 / (now - tSeg)); tSeg = now; quadros = 0; if (!fase){ ruins = fps < (fonte === 'xr' ? 25 : 48) ? ruins + 1 : 0; if (ruins >= 4 && qual > .6){ qual = Math.max(.6, qual - .15); ruins = 0; } if (jMapa.visible && mapa.bmp) pMapa.redesenha(); if (jMenu.visible) pMenu.redesenha(); if (new Date().getSeconds() < 2) pRel.redesenha(); } $('#oInfo').textContent = `${fps} quadros/s${maos.length ? ', mão vista' : hm.pronto || hl ? '' : ', mãos carregando'}`; }
   desenha(alvo, W, H);
 }
 
-/* fonte 1: ARCore pelo WebXR */
+/* fonte 1: ARCore pelo WebXR, com mapa */
 let ses = null, ref = null, camada = null, liga = null, hitF = null, xrRT = null;
 async function entraXR(){
   const o = {requiredFeatures: ['camera-access'], optionalFeatures: ['hit-test', 'dom-overlay'], domOverlay: {root: ov}}; let s;
   try { s = await navigator.xr.requestSession('immersive-ar', {...o, optionalFeatures: [...o.optionalFeatures, 'depth-sensing'], depthSensing: {usagePreference: ['cpu-optimized'], dataFormatPreference: ['luminance-alpha', 'float32']}}); }
   catch (e){ if (e.name === 'NotAllowedError' || e.name === 'SecurityError') throw e; s = await navigator.xr.requestSession('immersive-ar', o); }
-  ses = s; s.addEventListener('end', () => { ses = null; termina(); });
-  camada = new XRWebGLLayer(s, gl, {antialias: false, alpha: true, depth: false, framebufferScaleFactor: XRWebGLLayer.getNativeFramebufferScaleFactor?.(s) || 1}); await s.updateRenderState({baseLayer: camada, depthNear: NEAR, depthFar: FAR}); ref = await s.requestReferenceSpace('local'); liga = new XRWebGLBinding(s, gl);
+  ses = s; s.addEventListener('end', () => { ses = null; termina(); }); let uso = null; try { uso = s.depthUsage; } catch {} podeProf = !!uso; rapido = 0;
+  const cria = k => new XRWebGLLayer(s, gl, {antialias: false, alpha: true, depth: false, framebufferScaleFactor: k}), nat = XRWebGLLayer.getNativeFramebufferScaleFactor?.(s) || 1; camada = cria(nat); const lado = Math.max(camada.framebufferWidth, camada.framebufferHeight); if (lado > 2400) camada = cria(nat * 2400 / lado);
+  await s.updateRenderState({baseLayer: camada, depthNear: NEAR, depthFar: FAR}); ref = await s.requestReferenceSpace('local'); liga = new XRWebGLBinding(s, gl);
   try { const v = await s.requestReferenceSpace('viewer'); hitF = await s.requestHitTestSource({space: v}); } catch { hitF = null; }
-  s.addEventListener('select', () => { if (!s.domOverlayState) pulso = true; }); fonte = 'xr'; bg.material.uniforms.map.value = camTex; s.requestAnimationFrame(quadroXR);
+  s.addEventListener('select', () => { if (!s.domOverlayState) pulso = true; }); fonte = 'xr'; vistos.length = 0; ligaGiro(); bg.material.uniforms.map.value = camTex; s.requestAnimationFrame(quadroXR);
 }
-const _q = new THREE.Quaternion(), Zp = V3(0, 0, 1); let perdido = 0;
+const _q = new THREE.Quaternion(); let perdido = 0;
 function quadroXR(now, f){
-  if (!ses) return; ses.requestAnimationFrame(quadroXR); const W = camada.framebufferWidth, H = camada.framebufferHeight, pose = f.getViewerPose(ref);
+  if (!ses) return; ses.requestAnimationFrame(quadroXR); const W = camada.framebufferWidth, H = camada.framebufferHeight, pose = f.getViewerPose(ref), agora = performance.now();
   if (!xrRT || xrRT.width !== W || xrRT.height !== H) xrRT = new THREE.WebGLRenderTarget(W, H, {depthBuffer: false});
   if (!pose){ if (++perdido > 45 && !pAv.mesh.visible) avisa('Mova o celular devagar para ele se localizar'); zera(); renderer.setRenderTargetFramebuffer(xrRT, camada.framebuffer); desenha(xrRT, W, H); return; } perdido = 0;
-  const v = pose.views[0], m = v.projectionMatrix, t = v.transform; visao.position.set(t.position.x, t.position.y, t.position.z); visao.quaternion.set(t.orientation.x, t.orientation.y, t.orientation.z, t.orientation.w);
+  const v = pose.views[0], m = v.projectionMatrix, t = v.transform; visao.position.set(t.position.x, t.position.y, t.position.z); visao.quaternion.set(t.orientation.x, t.orientation.y, t.orientation.z, t.orientation.w); if (giros.length > 20) mediaAtraso(agora);
   if (modo === 'oculos' && W < H){ const u = V3(0, 1, 0).applyQuaternion(_q.copy(visao.quaternion).invert()); if (!theta || Math.abs(u.x) > .5) theta = u.x < 0 ? Math.PI / 2 : -Math.PI / 2; } else theta = 0;
-  head.position.copy(visao.position); head.quaternion.copy(visao.quaternion).multiply(_q.setFromAxisAngle(Zp, theta));
+  head.position.copy(visao.position); head.quaternion.copy(visao.quaternion).multiply(firma(agora - atraso)).multiply(_q.setFromAxisAngle(Zp, theta));
   const nP = {x: 1 / m[0], y: 1 / m[5], cx: m[8] / m[0], cy: m[9] / m[5]}; if (Math.abs(nP.x - P.x) + Math.abs(nP.y - P.y) + Math.abs(nP.cx - P.cx) > 1e-4){ P = nP; relSujo = true; } mono.projectionMatrix.fromArray(m); mono.projectionMatrixInverse.copy(mono.projectionMatrix).invert();
   if (v.camera){ const g = liga.getCameraImage(v.camera); if (g){ const p = renderer.properties.get(camTex); p.__webglTexture = g; p.__webglInit = true; } }
   zera(); renderer.setRenderTargetFramebuffer(xrRT, camada.framebuffer); bg.material.uniforms.flip.value = +cfg.flip;
-  captura(now); leProf(f, v, now); if (hitF && !temProf){ const h = f.getHitTestResults(hitF)[0]?.getPose(ref); hitRes = h ? {p: V3(h.transform.position.x, h.transform.position.y, h.transform.position.z), n: V3(0, 1, 0).applyQuaternion(_q.set(h.transform.orientation.x, h.transform.orientation.y, h.transform.orientation.z, h.transform.orientation.w))} : null; }
+  if (fase === 'scan' && !mapa.ligado) comeca(true); captura(now); leProf(f, v, now); if (hitF && pega){ const h = f.getHitTestResults(hitF)[0]?.getPose(ref); hitRes = h ? {p: V3(h.transform.position.x, h.transform.position.y, h.transform.position.z), n: V3(0, 1, 0).applyQuaternion(_q.set(h.transform.orientation.x, h.transform.orientation.y, h.transform.orientation.z, h.transform.orientation.w))} : null; }
   passo(now, xrRT, W, H);
 }
 
-/* fonte 2: câmera comum e giroscópio */
-let fluxo = null, ori = null, sensor = null, raf = 0; const E = new THREE.Euler(), qX = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), qs = new THREE.Quaternion(); let temGiro = false;
-addEventListener('deviceorientation', e => { if (e.alpha != null) ori = e; });
+/* fonte 2: câmera comum ou ultra-angular, com giroscópio */
+let fluxo = null, raf = 0, lentes = [], lente = {tipo: 'comum', nome: ''}, tQuadro = 0; const VQ = {width: {ideal: 1280}, height: {ideal: 720}, frameRate: {ideal: 60}};
+const abreVid = async c => { fluxo?.getTracks().forEach(t => t.stop()); fluxo = await navigator.mediaDevices.getUserMedia({audio: false, video: {...VQ, ...c}}); const v = $('#cam'); v.srcObject = fluxo; await v.play(); return fluxo.getVideoTracks()[0]; };
+async function escolheLente(ampla){
+  let t = await abreVid({facingMode: {ideal: 'environment'}}); lentes = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput' && !/front|frontal|user/i.test(d.label)); const c = t.getCapabilities?.() || {}, num = n => lentes.find(d => new RegExp('camera2?\\s+' + n + '\\b', 'i').test(d.label)); let atual = lentes.find(d => d.deviceId === t.getSettings().deviceId); lente = {tipo: 'comum', nome: atual?.label || ''};
+  if (ampla && c.zoom?.min < .95){ try { await t.applyConstraints({advanced: [{zoom: c.zoom.min}]}); lente = {tipo: 'ampla', nome: lente.nome + ' zoom'}; return; } catch {} }
+  const salva = lentes.find(d => d.label && d.label === cfg.lenteNome), q = ampla ? salva || num(2) || lentes.find(d => /ultra|ampl|wide/i.test(d.label)) : num(0); if (q && q.deviceId !== atual?.deviceId){ await abreVid({deviceId: {exact: q.deviceId}}); atual = q; } if (atual) lente = {tipo: ampla && q ? 'ampla' : 'comum', nome: atual.label};
+}
+async function trocaLente(){ if (fonte !== 'cam' || lentes.length < 2) return avisa('O Chrome só mostrou uma lente neste celular'); const i = lentes.findIndex(d => d.label === lente.nome), q = lentes[(i + 1) % lentes.length]; avisa('Trocando de lente…'); try { await abreVid({deviceId: {exact: q.deviceId}}); lente = {tipo: /\b2\b/.test(q.label) ? 'ampla' : 'comum', nome: q.label}; cfg.lenteNome = q.label; LS.set('cfg', cfg); calib.am = []; calib.k = null; avisa('Lente ' + ((i + 1) % lentes.length + 1) + ' de ' + lentes.length); } catch { avisa('Essa lente não abriu'); } }
+const abertura = () => cfg.fl?.[lente.nome] ?? (lente.tipo === 'ampla' ? cfg.fovA : cfg.fov);
+/* mede a abertura real da lente: compara duas imagens paradas com o giro entre elas */
+const calib = {k: null, am: [], t: 0, c: null, ok: 0}; const CW = 96, CH = 54;
+function calibra(now){
+  if (now - calib.t < 260 || calib.am.length >= 7 || giros.length < 20) return; const u = giros[giros.length - 1], a = giroEm(u.t - 260, _g2); if (a.angleTo(u.q) > .012){ calib.ok = 0; return; } if (++calib.ok < 2) return; calib.t = now; const v = $('#cam'); calib.c ??= Object.assign(document.createElement('canvas'), {width: CW, height: CH}).getContext('2d', {willReadFrequently: true}); calib.c.drawImage(v, 0, 0, CW, CH); const d = calib.c.getImageData(0, 0, CW, CH).data, g = new Float32Array(CW * CH); for (let i = 0; i < g.length; i++) g[i] = d[i * 4] * .3 + d[i * 4 + 1] * .59 + d[i * 4 + 2] * .11; const at = {g, q: u.q.clone()}, k = calib.k;
+  if (!k){ calib.k = at; return; } const rel = k.q.clone().invert().multiply(at.q), an = 2 * Math.acos(Math.min(1, Math.abs(rel.w))); if (an < .1) return; calib.k = at; if (an > .5) return; const m = new THREE.Matrix4().makeRotationFromQuaternion(rel).elements, asp = v.videoHeight / v.videoWidth; let b = {n: -1};
+  const nota = f => { const tx = Math.tan(f * Math.PI / 360), ty = tx * asp; let sa = 0, sb = 0, aa = 0, bb = 0, ab = 0, n = 0; for (let j = 3; j < CH - 3; j += 2) for (let i = 3; i < CW - 3; i += 2){ const x = ((i + .5) / CW * 2 - 1) * tx, y = (1 - (j + .5) / CH * 2) * ty, X = m[0] * x + m[4] * y - m[8], Y = m[1] * x + m[5] * y - m[9], Z = -(m[2] * x + m[6] * y - m[10]); if (Z < .1) continue; const U = (X / Z / tx + 1) / 2 * CW - .5, W = (1 - Y / Z / ty) / 2 * CH - .5, p = U | 0, q = W | 0; if (U < 0 || W < 0 || p > CW - 2 || q > CH - 2) continue; const fx = U - p, fy = W - q, e = q * CW + p, r = (k.g[e] * (1 - fx) + k.g[e + 1] * fx) * (1 - fy) + (k.g[e + CW] * (1 - fx) + k.g[e + CW + 1] * fx) * fy, s = g[j * CW + i]; sa += r; sb += s; aa += r * r; bb += s * s; ab += r * s; n++; } return n < 350 ? -1 : (ab - sa * sb / n) / Math.sqrt((aa - sa * sa / n) * (bb - sb * sb / n) + 1e-6); };
+  for (let f = 48; f <= 126; f += 2){ const n = nota(f); if (n > b.n) b = {n, f}; } if (b.n < .88 || b.f < 50 || b.f > 124) return; for (const f of [b.f - 1, b.f + 1]){ const n = nota(f); if (n > b.n) b = {n, f}; } calib.am.push(b.f); if (calib.am.length >= 4){ const s = [...calib.am].sort((x, y) => x - y), md = s[s.length >> 1]; if (s[s.length - 2] - s[1] < 14){ cfg.fl = {...cfg.fl, [lente.nome]: md}; LS.set('cfg', cfg); } }
+}
 async function entraCam(){
-  fluxo = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}, frameRate: {ideal: 60}}}); const v = $('#cam'); v.srcObject = fluxo; await v.play();
-  try { await document.documentElement.requestFullscreen({navigationUI: 'hide'}); if (modo === 'oculos') await screen.orientation.lock('landscape'); } catch {}
-  try { sensor = new RelativeOrientationSensor({frequency: 60, referenceFrame: 'screen'}); sensor.addEventListener('reading', () => { qs.fromArray(sensor.quaternion); temGiro = true; }); sensor.addEventListener('error', () => { sensor = null; }); sensor.start(); } catch { sensor = null; }
-  fonte = 'cam'; theta = 0; bg.material.uniforms.map.value = vidCam; bg.material.uniforms.flip.value = 0; raf = requestAnimationFrame(quadroCam);
+  await escolheLente(pri === 'ampla'); try { await document.documentElement.requestFullscreen({navigationUI: 'hide'}); if (modo === 'oculos') await screen.orientation.lock('landscape'); } catch {}
+  ligaGiro(); fonte = 'cam'; theta = 0; visao.position.set(0, 0, 0); head.position.set(0, 0, 0); calib.k = null; calib.am = []; bg.material.uniforms.map.value = vidCam; bg.material.uniforms.flip.value = 0; const v = $('#cam'), marcaQ = (n, m) => { const c = m?.captureTime; tQuadro = c && performance.now() - c < 300 && performance.now() > c ? c : performance.now() - 70; if (fonte === 'cam') v.requestVideoFrameCallback(marcaQ); }; tQuadro = 0; v.requestVideoFrameCallback?.(marcaQ); raf = requestAnimationFrame(quadroCam);
 }
 function quadroCam(now){
   if (fonte !== 'cam') return; raf = requestAnimationFrame(quadroCam); const W = Math.round(innerWidth * devicePixelRatio), H = Math.round(innerHeight * devicePixelRatio), c = renderer.domElement; if (c.width !== W || c.height !== H) renderer.setSize(W, H, false);
-  $('#gira').hidden = !(modo === 'oculos' && W < H);
-  if (temGiro) visao.quaternion.copy(qX).multiply(qs); else if (ori){ const d = Math.PI / 180; E.set(ori.beta * d, ori.alpha * d, -ori.gamma * d, 'YXZ'); visao.quaternion.setFromEuler(E).multiply(qX).multiply(_q.setFromAxisAngle(Zp, -(screen.orientation?.angle || 0) * d)); }
-  head.quaternion.copy(visao.quaternion); const v = $('#cam'), vw = v.videoWidth || 16, vh = v.videoHeight || 9, t = Math.tan(cfg.fov * Math.PI / 360), x = vw >= vh ? t : t * vw / vh, y = vw >= vh ? t * vh / vw : t; if (Math.abs(x - P.x) + Math.abs(y - P.y) + Math.abs(P.cx) > 1e-4){ P = {x, y, cx: 0, cy: 0}; relSujo = true; }
-  const a = W / H, my = Math.min(y, x / a), n = NEAR; mono.projectionMatrix.makePerspective(-my * a * n, my * a * n, my * n, -my * n, n, FAR); mono.projectionMatrixInverse.copy(mono.projectionMatrix).invert(); passo(now, null, W, H);
+  $('#gira').hidden = !(modo === 'oculos' && W < H); if (giros.length){ head.quaternion.copy(giros[giros.length - 1].q); if (opc.firme && modo === 'oculos' && tQuadro) giroEm(tQuadro, visao.quaternion); else visao.quaternion.copy(head.quaternion); }
+  const v = $('#cam'), vw = v.videoWidth || 16, vh = v.videoHeight || 9, t = Math.tan(abertura() * Math.PI / 360), x = vw >= vh ? t : t * vw / vh, y = vw >= vh ? t * vh / vw : t; if (Math.abs(x - P.x) + Math.abs(y - P.y) + Math.abs(P.cx) > 1e-4){ P = {x: lerp(P.x, x, .15), y: lerp(P.y, y, .15), cx: 0, cy: 0}; relSujo = true; }
+  const a = W / H, my = Math.min(P.y, P.x / a), n = NEAR; mono.projectionMatrix.makePerspective(-my * a * n, my * a * n, my * n, -my * n, n, FAR); mono.projectionMatrixInverse.copy(mono.projectionMatrix).invert(); if (vw >= vh && !fase) calibra(now); passo(now, null, W, H);
 }
 
 /* ---------- entrar e sair ---------- */
-let podeAR = false, trava = null;
+let podeAR = false, trava = null, pri = LS.get('pri', 'ampla');
 async function verifica(){
   const a = $('#cAR'), c = $('#cCam'), msg = (el, ok, t, s) => { el.className = ok ? 'ok' : 'no'; el.textContent = t; const q = document.createElement('small'); q.textContent = s; el.append(q); };
   try { podeAR = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-ar'); } catch { podeAR = false; } if (podeAR) try { await gl.makeXRCompatible(); } catch {}
-  if (podeAR) msg(a, true, 'Realidade aumentada disponível', 'As janelas ficam no lugar enquanto você se move, e dá para mapear o ambiente em 3D.'); else msg(a, false, 'Sem realidade aumentada neste navegador', 'As janelas acompanham o giro da cabeça, mas não dá para mapear. Use o Chrome e instale o "Google Play Services para RA".');
+  if (podeAR) msg(a, true, 'Mapa do ambiente disponível', 'O ARCore está ativo neste navegador.'); else { msg(a, false, 'Mapa do ambiente indisponível', 'Use o Chrome e instale o "Google Play Services para RA". A visão ampla funciona mesmo assim.'); $('[name=pri][value=mapa]').disabled = true; $('[name=pri][value=ampla]').checked = true; }
   if (window.isSecureContext && navigator.mediaDevices?.getUserMedia) msg(c, true, 'Câmera pronta para pedir permissão', 'As imagens são processadas no próprio celular.'); else msg(c, false, 'Câmera indisponível', 'A página precisa ser aberta por um endereço https.');
 }
+$(`[name=pri][value=${pri === 'mapa' ? 'mapa' : 'ampla'}]`).checked = true; $(`[name=modo][value=${LS.get('modo', 'oculos') === 'mao' ? 'mao' : 'oculos'}]`).checked = true;
 $('#go').onclick = async () => {
-  modo = $('[name=modo]:checked').value; const b = $('#go'); b.disabled = true; $('#scan').hidden = true; ov.classList.toggle('st', modo === 'oculos'); document.body.classList.add('on'); limpaMapa(); temProf = false; dSuave.fill(3); relSujo = true;
-  if (temVid && !vid.srcObject) vid.play().then(() => vid.pause()).catch(() => {}); bip(500, .02);
-  try { if (podeAR) try { await entraXR(); } catch (e){ console.warn('AR:', e.name, e.message); if (ses) throw e; await entraCam(); st('A realidade aumentada não abriu (' + e.name + '). Usei o modo simples.'); } else await entraCam(); }
-  catch (e){ document.body.classList.remove('on'); b.disabled = false; st(e.name === 'NotAllowedError' ? 'Você precisa permitir a câmera para entrar.' : 'Não consegui abrir a câmera: ' + e.message); return; }
-  atos.limpaObj(); atos.limpaDes(); jogo.b.forEach(m => mundo.remove(m)); jogo.b.length = 0; rodando = true; vistaMao = -1e9; maos = []; modoFerr('ui'); buscaClima(); for (const p of [ctl, pRel, pMapa, pMenu, pChip, pDes, pJogo]) p.redesenha(); jMenu.visible = false; navigator.wakeLock?.request('screen').then(t => { trava = t; }).catch(() => {});
-  janelas.forEach(j => { j.userData.eraVis = ['tela', 'relogio'].includes(j.userData.nome) || j.userData.nome === 'chip' && modo === 'oculos' || j.userData.nome === 'mapa' && fonte === 'xr'; j.visible = false; }); mira.visible = false; prep = {t: 0, q: 0, min: modo === 'oculos' ? 8 : .6};
-  carregaMaos().catch(e => { console.warn('mãos:', e); avisa('Não consegui carregar o controle por mãos', 4); });
+  modo = modoFinal = $('[name=modo]:checked').value; pri = $('[name=pri]:checked').value; LS.set('pri', pri); LS.set('modo', modo); const b = $('#go'); b.disabled = true; $('#scan').hidden = true; fase = 'prep'; prep = {t: 0, q: 0, min: 99}; interfaceAR(); document.body.classList.add('on'); limpaMapa(); mapa.novo = true; mapa.ligado = false; temProf = false; qual = 1; dSuave.fill(3); relSujo = true; if (temVid && !vid.srcObject) vid.play().then(() => vid.pause()).catch(() => {}); bip(500, .02);
+  try { if (podeAR && pri === 'mapa') try { await entraXR(); } catch (e){ console.warn('AR:', e.name, e.message); if (ses) throw e; pri = 'ampla'; await entraCam(); st('O mapa não abriu (' + e.name + '). Usei a visão ampla.'); } else await entraCam(); }
+  catch (e){ document.body.classList.remove('on'); b.disabled = false; fase = prep = null; st(e.name === 'NotAllowedError' ? 'Você precisa permitir a câmera para entrar.' : 'Não consegui abrir a câmera: ' + e.message); return; }
+  atos.limpaObj(); atos.limpaDes(); jogo.b.forEach(m => mundo.remove(m)); jogo.b.length = 0; rodando = true; vistaMao = -1e9; maos = []; modoFerr('ui'); buscaClima(); jMenu.visible = false; navigator.wakeLock?.request('screen').then(t => { trava = t; }).catch(() => {}); mira.visible = false;
+  janelas.forEach(j => { const n = j.userData.nome; j.userData.eraVis = ['tela', 'relogio'].includes(n) || n === 'chip' && modoFinal === 'oculos' || n === 'mapa' && fonte === 'xr'; j.visible = false; }); if (fonte === 'xr' && podeProf && ses?.domOverlayState){ fase = 'scan'; modo = 'mao'; pAv.mesh.visible = false; tAv = 0; $('#sDica').textContent = 'Mova o celular devagar pelo ambiente'; $('#sArea').textContent = ''; } else prep = {t: 0, q: 0, min: modo === 'oculos' ? 7 : .5}; interfaceAR();
+  for (const p of [ctl, pRel, pMapa, pMenu, pChip, pDes, pJogo]) p.redesenha(); carregaMaos();
 };
 function sai(){ if (ses) ses.end(); else termina(); }
 function termina(){
-  if (!rodando) return; rodando = false; cancelAnimationFrame(raf); fonte = null; fluxo?.getTracks().forEach(t => t.stop()); fluxo = null; try { sensor?.stop(); } catch {} sensor = null; temGiro = false; hitF = null; if (cap.sync){ gl.deleteSync(cap.sync); cap.sync = null; } cap.img = null; vid.pause(); trava?.release?.(); trava = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-  document.body.classList.remove('on'); $('#go').disabled = false;
-  if (mapa.n > 300){ const c = $('#scanC'); planta(c.getContext('2d'), 0, 0, 640, false); $('#scanT').textContent = 'Seu último mapa' + (mapa.medida ? ': ' + mapa.medida : ''); $('#scan').hidden = false; scrollTo(0, 0); }
+  if (!rodando) return; rodando = false; cancelAnimationFrame(raf); fonte = null; fase = prep = null; if (mapa.ligado) conclui(); fluxo?.getTracks().forEach(t => t.stop()); fluxo = null; try { sensor?.stop(); } catch {} sensor = null; hitF = hitRes = null; if (cap.sync){ gl.deleteSync(cap.sync); cap.sync = null; } cap.img = null; hm.ocup = false; pega = null; vid.pause(); trava?.release?.(); trava = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  document.body.classList.remove('on'); $('#go').disabled = false; setTimeout(() => { if (rodando || !mapa.bmp) return; const c = $('#scanC'); planta(c.getContext('2d'), 0, 0, 640, false); $('#scanT').textContent = 'Seu último mapa' + (mapa.medida ? ': ' + mapa.medida : ''); $('#scan').hidden = false; scrollTo(0, 0); }, 500);
 }
-$('#oSair').onclick = sai; $('#oMenu').onclick = () => atos.menu(); $('#oCen').onclick = () => atos.centraliza(); document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fonte === 'cam' && rodando) sai(); });
+$('#oSair').onclick = sai; $('#oMenu').onclick = () => atos.menu(); $('#oCen').onclick = () => atos.centraliza(); $('#sFim').onclick = () => fimScan(true); $('#sPula').onclick = () => fimScan(false); document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fonte === 'cam' && rodando) sai(); });
 const baixa = (blob, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
-function ply(){ const l = []; for (let i = 0; i < mapa.n; i++) if (mapa.cnt[i] >= CMIN) l.push([0, 1, 2].map(m => mapa.pos[i * 3 + m].toFixed(3)).join(' ') + ' ' + [0, 1, 2].map(m => Math.round(mapa.col[i * 3 + m] * 255)).join(' ')); return `ply\nformat ascii 1.0\nelement vertex ${l.length}\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n${l.join('\n')}\n`; }
-$('#bPly').onclick = () => baixa(new Blob([ply()], {type: 'application/octet-stream'}), 'mapa.ply'); $('#bPng').onclick = () => $('#scanC').toBlob(b => baixa(b, 'planta.png'));
+$('#bPly').onclick = () => mapa.w?.postMessage({t: 'ply'}); $('#bPng').onclick = () => $('#scanC').toBlob(b => baixa(b, 'planta.png'));
 
 /* ---------- vídeo do celular e transmissão do computador ---------- */
 function usaVid(){ temVid = true; uVid.value = vidTex; formato(+$('#fmt').value); }
@@ -621,7 +737,7 @@ $('#bCod').onclick = async () => {
   par.on('error', e => st(e.type === 'peer-unavailable' ? 'Nenhum computador com esse código.' : 'Problema na conexão: ' + e.type));
 };
 verifica();
-if (new URLSearchParams(location.search).has('teste')) window.__v = {THREE, head, visao, mapa, maos: () => maos, leMaos, jMenu, jTela, jMapa, jRel, objs, tinta, jogo, atos, cfg, opc, pont, cap, centraliza, get theta(){ return theta; }, get prep(){ return prep; }, get temProf(){ return temProf; }, get hl(){ return hl; }, set hl(v){ hl = v; }, get fps(){ return fps; }, superficie, dSuave, dNovo, tela, ply, renderer, piso, get foco(){ return foco; }, get pega(){ return pega; }, get obst(){ return obst; }};
+if (new URLSearchParams(location.search).has('teste')) window.__v = {THREE, head, visao, mapa, hm, maos: () => maos, jMenu, jTela, jMapa, jRel, objs, tinta, jogo, atos, cfg, opc, pont, cap, calib, giros, centraliza, fimScan, renderer, superficie, piso, get lente(){ return lente; }, get abertura(){ return abertura(); }, get P(){ return P; }, get atraso(){ return atraso; }, get fase(){ return fase; }, get modo(){ return modo; }, get theta(){ return theta; }, get temProf(){ return temProf; }, get rapido(){ return rapido; }, get fps(){ return fps; }, get foco(){ return foco; }, get pega(){ return pega; }};
 </script>
 </body>
 </html>
