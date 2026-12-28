@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Transmitir para o celular</title>
+<!-- Baseado em cast.html do SK Vision, de Sudhakaran_roni (licença MIT, ver LICENSE) -->
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181b);--ink:light-dark(#14181b,#f3f5f4);--mut:light-dark(#566068,#a5b0b5);--soft:light-dark(#eef1f1,#1f262a);--acc:#ff6a3d;--on:#14181b}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Roboto,system-ui,sans-serif}
+header{background:var(--acc);color:var(--on);padding:34px 24px}header>div{max-width:860px;margin:auto}main{max-width:908px;margin:auto}
+h1{margin:0 0 4px;font-size:36px;line-height:1.05}#cod{font-size:clamp(56px,13vw,112px);font-weight:800;line-height:1.05;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+main{padding:24px}button{font-family:inherit;font-size:18px;font-weight:700;min-height:54px;padding:0 24px;border-radius:14px;border:0;background:var(--soft);color:var(--ink);cursor:pointer}button.p{background:var(--acc);color:var(--on)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:16px 0}video{width:100%;aspect-ratio:16/9;background:#000;border-radius:14px}
+#ped{background:var(--soft);border:3px solid var(--acc);border-radius:16px;padding:18px;margin:16px 0}small,.m{color:var(--mut)}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><div><h1>Código para o celular</h1><div id="cod">······</div><div>No celular, digite este código em "Código do computador" e toque em Conectar.</div></div></header>
+<main>
+  <div id="ped" hidden role="alertdialog" aria-label="Pedido de conexão"><b>Um celular quer ver esta transmissão. É o seu?</b><div class="row"><button class="p" id="sim">Sim, permitir</button><button id="nao">Não</button></div></div>
+  <div class="row"><button class="p" id="go">Escolher o que transmitir</button><button id="fim" hidden>Parar</button><span id="st" role="status">Gerando código…</span></div>
+  <video id="pv" autoplay muted playsinline></video>
+  <p>Prefira escolher uma <b>aba</b> ou <b>janela</b>, não a tela inteira: tudo o que estiver visível vai para o celular. Para levar o som, escolha uma aba e marque a opção de compartilhar o áudio.</p>
+  <p>Para jogar PS5, abra o PS Remote Play neste computador e escolha a janela dele.</p>
+  <p class="m">O vídeo vai direto deste computador para o celular. Um servidor gratuito do PeerJS só ajuda um a encontrar o outro. Use os dois no mesmo Wi-Fi. Netflix e outros serviços protegidos costumam aparecer pretos.</p>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s), st = t => { $('#st').textContent = t; };
+let fluxo = null, par = null, pedido = null, aceito = null, chamada = null;
+function cria(){
+  const n = crypto.getRandomValues(new Uint32Array(1))[0] % 900000 + 100000, c = String(n);
+  par = new Peer('visaomr-tx-' + c, {config: {iceServers: [{urls: 'stun:stun.l.google.com:19302'}]}});
+  par.on('open', () => { $('#cod').textContent = c; st('Pronto. Escolha o que transmitir.'); });
+  par.on('error', e => { if (e.type === 'unavailable-id'){ par.destroy(); cria(); } else st('Problema na conexão: ' + e.type); });
+  par.on('disconnected', () => setTimeout(() => { if (!par.destroyed && par.disconnected) par.reconnect(); }, 4000));
+  par.on('connection', con => con.on('data', d => { if (!d || !d.ola) return; if (con.peer === aceito) return chama(); pedido = con.peer; $('#ped').hidden = false; }));
+}
+/* menos atraso: prefere H.264 e mantém os quadros por segundo */
+function h264(sdp){
+  const l = sdp.split('\r\n'), i = l.findIndex(x => x.startsWith('m=video')); if (i < 0) return sdp;
+  const h = l.filter(x => /^a=rtpmap:\d+ H264\//.test(x)).map(x => x.match(/^a=rtpmap:(\d+)/)[1]); if (!h.length) return sdp;
+  const p = l[i].split(' '), a = p.slice(0, 3), b = p.slice(3); l[i] = [...a, ...h.filter(x => b.includes(x)), ...b.filter(x => !h.includes(x))].join(' '); return l.join('\r\n');
+}
+function chama(){
+  if (!aceito || !fluxo) return; chamada?.close(); const c = chamada = par.call(aceito, fluxo, {sdpTransform: h264});
+  setTimeout(() => { for (const s of c.peerConnection?.getSenders() || []) if (s.track?.kind === 'video'){ const p = s.getParameters(); if (!p.encodings?.length) p.encodings = [{}]; p.encodings[0].maxBitrate = 8e6; p.encodings[0].maxFramerate = 60; p.degradationPreference = 'maintain-framerate'; s.setParameters(p).catch(() => {}); } }, 1500);
+  c.on('close', () => { if (chamada === c) st('O celular desconectou.'); }); st('Transmitindo para o seu celular.');
+}
+$('#sim').onclick = () => { aceito = pedido; $('#ped').hidden = true; if (fluxo) chama(); else st('Celular conectado. Agora escolha o que transmitir.'); };
+$('#nao').onclick = () => { pedido = null; $('#ped').hidden = true; st('Pedido recusado.'); };
+$('#go').onclick = async () => {
+  try { fluxo = await navigator.mediaDevices.getDisplayMedia({video: {frameRate: {ideal: 60, max: 60}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: true}); } catch { return st('Nada foi escolhido.'); }
+  const v = fluxo.getVideoTracks()[0]; try { v.contentHint = 'motion'; } catch {} $('#pv').srcObject = fluxo; $('#go').hidden = true; $('#fim').hidden = false; v.addEventListener('ended', para);
+  st(fluxo.getAudioTracks().length ? 'Pronto, com som. Aguardando o celular.' : 'Pronto, sem som. Aguardando o celular.'); chama();
+};
+function para(){ chamada?.close(); chamada = null; fluxo?.getTracks().forEach(t => t.stop()); fluxo = null; $('#pv').srcObject = null; $('#go').hidden = false; $('#fim').hidden = true; st('Transmissão parada.'); }
+$('#fim').onclick = para;
+if (window.Peer) cria(); else st('Sem conexão com a internet.');
+}
+</script>
+</body>
+</html>

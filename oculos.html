@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Visão MR para óculos</title>
+<meta name="theme-color" content="#14181b">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#14181b);--ink:light-dark(#14181b,#f3f5f4);--mut:light-dark(#566068,#a5b0b5);--line:light-dark(#d9dee0,#333b40);--soft:light-dark(#eef1f1,#1f262a);--acc:#ff6a3d;--on:#14181b}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Roboto,system-ui,sans-serif}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:none;touch-action:none}
+#cam{position:fixed;width:2px;height:2px;opacity:0;pointer-events:none}
+body.on #setup{display:none}body.on #gl{display:block}body.on{overflow:hidden;background:#000}
+#hero{background:var(--acc);color:var(--on);padding:max(18px,env(safe-area-inset-top)) 20px 0}
+#hero h1{font-size:40px;line-height:1.05;margin:0;letter-spacing:-.02em;font-weight:800}
+#hero p{margin:8px 0 14px;max-width:34ch;font-size:18px}
+#hero svg{display:block;width:100%;max-width:560px;margin:auto}
+main{max-width:620px;margin:auto;padding:22px 20px calc(120px + env(safe-area-inset-bottom))}
+h2{font-size:20px;margin:30px 0 10px;line-height:1.2}
+ul.chk{list-style:none;margin:0;padding:0}ul.chk li{padding:10px 0 10px 30px;border-bottom:1px solid var(--line);position:relative}
+ul.chk li::before{content:"";position:absolute;left:4px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--mut)}
+ul.chk li.ok::before{background:#1f9d63}ul.chk li.no::before{background:#d4412a}ul.chk small{display:block;color:var(--mut)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.seg label{display:block;border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.seg input{position:absolute;opacity:0}.seg label:has(:checked){border-color:var(--acc);background:var(--soft)}
+.seg label:has(:focus-visible){outline:3px solid var(--ink)}
+.seg small{display:block;color:var(--mut);line-height:1.35}
+button,select,input[type=text],.file{font-family:inherit;font-size:16px;font-weight:600;line-height:1.2;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:0 16px}
+.file{display:inline-flex;align-items:center;cursor:pointer}.file input{position:absolute;opacity:0;width:1px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}.row>input[type=text]{flex:1 1 150px}.row>select{flex:1 1 150px}
+#go{position:fixed;left:20px;right:20px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:580px;margin:auto;min-height:60px;background:var(--acc);color:var(--on);border:0;font-size:20px;font-weight:800;border-radius:16px;box-shadow:0 0 0 12px var(--bg)}
+#go:disabled{opacity:.6}
+#st{min-height:1.5em;color:var(--mut);margin:6px 0}
+details{border-top:1px solid var(--line);padding:4px 0}details:last-of-type{border-bottom:1px solid var(--line)}summary{font-weight:700;padding:12px 0;cursor:pointer}
+details ol,details ul{margin:0 0 14px;padding-left:22px}details li{margin:6px 0}
+.sl{display:grid;grid-template-columns:1fr auto;gap:0 12px;margin:0 0 14px}.sl input{grid-column:1/3;width:100%;height:32px;accent-color:var(--acc)}.sl small{grid-column:1/3;color:var(--mut)}
+.ck{display:flex;gap:10px;align-items:center;margin:8px 0 14px}.ck input{width:22px;height:22px;accent-color:var(--acc)}
+#scan{background:var(--soft);border-radius:16px;padding:16px;margin-top:20px}#scan canvas{width:100%;border-radius:10px;display:block;margin:8px 0}
+a{color:inherit}
+#ov{display:none;position:fixed;inset:0;touch-action:none;user-select:none;-webkit-user-select:none;color:#fff;font:600 16px Roboto,system-ui,sans-serif}
+body.on #ov{display:block}
+#ov .b{position:absolute;min-height:48px;padding:0 18px;border:0;border-radius:24px;background:rgba(20,24,27,.72);color:#fff}
+#oSair{top:max(10px,env(safe-area-inset-top));left:50%;transform:translateX(-50%)}
+#ov.st #oSair{min-height:34px;padding:0 12px;font-size:13px;opacity:.55}
+#oMenu,#oCen{bottom:calc(18px + env(safe-area-inset-bottom))}#oMenu{left:18px}#oCen{right:18px}#ov.st #oMenu,#ov.st #oCen,#ov.st #oInfo{display:none}
+#oInfo{position:absolute;left:50%;bottom:calc(80px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(20,24,27,.6);padding:5px 12px;border-radius:14px;font-size:14px;white-space:nowrap}
+#gira{position:absolute;inset:0;background:#14181b;display:grid;place-items:center;text-align:center;padding:30px;font-size:22px}
+[hidden]{display:none!important}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<video id="cam" playsinline muted></video>
+
+<div id="setup">
+  <header id="hero">
+    <h1>Visão MR</h1>
+    <p>Telas, desenhos e jogos no ar, com o mapa do seu ambiente em 3D.</p>
+    <svg viewBox="0 0 560 210" role="img" aria-label="Celular dividido em duas imagens, uma para cada olho, mostrando uma sala com uma tela flutuante">
+      <defs><clipPath id="c1"><rect x="0" y="0" width="236" height="170" rx="64"/></clipPath>
+      <g id="eye"><g clip-path="url(#c1)"><rect width="236" height="170" fill="#26444a"/><path d="M0 118h236v52H0z" fill="#17292d"/><path d="M0 118l60-26h176v26z" fill="#2f555c"/><path d="M12 128h64v26H12z" fill="#ffb59c"/><path d="M12 112h20v22H12z" fill="#e88d6f"/><path d="M196 74h6v54h-6z" fill="#0f1c1f"/><path d="M182 58h34l-6 20h-22z" fill="#ffe3d8"/></g></g></defs>
+      <rect x="10" y="10" width="540" height="230" rx="30" fill="#14181b"/>
+      <use href="#eye" x="34" y="26"/><use href="#eye" x="290" y="26"/>
+      <g fill="#f3f5f4"><rect x="118" y="58" width="92" height="54" rx="7"/><rect x="366" y="58" width="92" height="54" rx="7"/></g>
+      <g fill="#ff6a3d"><path d="M155 73l22 12-22 12zM403 73l22 12-22 12z"/></g>
+      <g fill="none" stroke="#7fd6ff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"><path d="M182 138q14-16 26-4t24-6"/><path d="M426 138q14-16 26-4t24-6"/></g>
+    </svg>
+  </header>
+  <main>
+    <h2 style="margin-top:4px">Seu celular</h2>
+    <ul class="chk"><li id="cAR">Verificando realidade aumentada…</li><li id="cCam">Verificando câmera…</li></ul>
+    <div id="scan" hidden><b id="scanT"></b><canvas id="scanC" width="640" height="640"></canvas><div class="row"><button id="bPly">Baixar mapa 3D (.ply)</button><button id="bPng">Baixar planta (.png)</button></div></div>
+
+    <h2>Como você vai ver</h2>
+    <div class="seg"><label><input type="radio" name="modo" value="oculos" checked><b>No Shinecon</b><small>Uma imagem para cada olho</small></label><label><input type="radio" name="modo" value="mao"><b>Na mão</b><small>Tela inteira, sem óculos</small></label></div>
+
+    <h2>O que passa na tela flutuante</h2>
+    <div class="row"><label class="file"><input type="file" id="fVid" accept="video/*"><span id="fN">Escolher vídeo do celular</span></label>
+    <select id="fmt" aria-label="Formato do vídeo"><option value="0">Vídeo comum (2D)</option><option value="1">3D lado a lado</option><option value="2">3D em cima e embaixo</option><option value="3">360°</option><option value="4">360° em 3D</option><option value="5">180° em 3D</option></select></div>
+    <div class="row"><input type="text" id="cod" inputmode="numeric" maxlength="6" autocomplete="off" placeholder="Código do computador" aria-label="Código de 6 números mostrado no computador"><button id="bCod">Conectar</button></div>
+    <div id="st" role="status"></div>
+    <p style="color:var(--mut);margin:4px 0">Para ver YouTube ou qualquer programa no óculos, abra <b>transmitir.html</b> deste site no computador e digite o código aqui.</p>
+
+    <h2>Ajustes e ajuda</h2>
+    <details><summary>Encaixar no Shinecon</summary><ol>
+      <li>Retire a tampa frontal do óculos. A câmera traseira precisa ficar livre.</li>
+      <li>Tire a capinha do celular e aumente o brilho.</li>
+      <li>Toque em Entrar, aceite as permissões e só depois encaixe o celular, com a linha do meio da tela no centro do óculos.</li>
+      <li>Olhe para frente e fique parada por 3 segundos. As janelas se alinham sozinhas.</li>
+      <li>Use sentada ou parada em pé, com espaço livre. Tire o óculos para andar. Se enjoar, pare.</li></ol></details>
+    <details><summary>Gestos</summary><ul>
+      <li><b>Apontar</b> o indicador e segurar: clica</li><li><b>Juntar polegar e indicador:</b> clica ou pega uma janela</li>
+      <li><b>Pinça e mover:</b> arrasta. Aproximar ou afastar a mão traz ou leva a janela</li><li><b>Pinça com as duas mãos:</b> muda o tamanho</li>
+      <li><b>Mão aberta parada:</b> abre o menu. <b>Punho fechado:</b> fecha</li><li><b>Sem a mão à vista:</b> olhe para um botão e espere, ou use um controle Bluetooth</li></ul></details>
+    <details id="dLen"><summary>Ajustar as lentes</summary><div id="sls"></div>
+      <label class="ck"><input type="checkbox" id="flip">A câmera aparece de cabeça para baixo</label>
+      <button id="bPad">Voltar ao padrão</button></details>
+    <p style="margin-top:24px"><a href="index.html">Versão simples, com YouTube na tela do celular</a></p>
+  </main>
+  <button id="go">Entrar</button>
+</div>
+
+<div id="ov"><button class="b" id="oSair">Sair</button><button class="b" id="oMenu">Menu</button><button class="b" id="oCen">Centralizar</button><div id="oInfo"></div><div id="gira" hidden><div>Deite o celular na horizontal<br><small>Se não girar, ative a rotação automática</small></div></div></div>
+
+<script type="module">
+/* Visão MR, modo óculos. Baseado na ideia do SK Vision (MIT, Sudhakaran_roni). Código deste arquivo: MIT. */
+import * as THREE from 'three';
+THREE.ColorManagement.enabled = false;
+const $ = s => document.querySelector(s), V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v)), lerp = (a, b, k) => a + (b - a) * k;
+const LS = {get(k, d){ try { return JSON.parse(localStorage.getItem('vmr-' + k)) ?? d; } catch { return d; } }, set(k, v){ try { localStorage.setItem('vmr-' + k, JSON.stringify(v)); } catch {} }};
+
+/* ---------- ajustes ---------- */
+const PADRAO = {tela: 6.5, lente: 62, ipd: 63, dist: 42, k: 1, zoom: 1, fov: 67, res: 1, flip: false};
+const cfg = {...PADRAO, ...LS.get('cfg', {})};
+const SL = [
+  ['tela', 'Tamanho da tela', 5, 7.5, .1, v => v.toFixed(1).replace('.', ',') + ' polegadas', 'Está na caixa ou na ficha do celular'],
+  ['lente', 'Distância entre as lentes', 54, 72, .5, v => v + ' mm', 'Se vir tudo dobrado, mexa aqui primeiro'],
+  ['ipd', 'Distância entre seus olhos', 54, 72, .5, v => v + ' mm', 'Aumenta ou diminui a sensação de profundidade'],
+  ['dist', 'Lente até a tela', 34, 60, 1, v => v + ' mm', 'Maior deixa a imagem mais estreita'],
+  ['k', 'Correção da curvatura', 0, 2, .05, v => Math.round(v * 100) + '%', 'Linhas retas devem parecer retas'],
+  ['zoom', 'Ampliar a imagem', 1, 1.6, .05, v => Math.round(v * 100) + '%', 'Preenche mais a visão, mas pode enjoar'],
+  ['fov', 'Abertura da câmera', 50, 90, 1, v => v + '°', 'Só vale quando não há ARCore'],
+  ['res', 'Nitidez', .6, 1.4, .1, v => Math.round(v * 100) + '%', 'Diminua se a imagem travar ou esquentar']];
+function sliders(){
+  $('#sls').innerHTML = SL.map(([k, n, a, b, s, f, h]) => `<label class="sl"><span>${n}</span><b id="v_${k}">${f(+cfg[k])}</b><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${cfg[k]}"><small>${h}</small></label>`).join('');
+  for (const [k, , , , , f] of SL) $('#s_' + k).oninput = e => { cfg[k] = +e.target.value; $('#v_' + k).textContent = f(cfg[k]); LS.set('cfg', cfg); };
+  $('#flip').checked = cfg.flip;
+}
+sliders();
+$('#flip').onchange = e => { cfg.flip = e.target.checked; LS.set('cfg', cfg); };
+$('#bPad').onclick = () => { Object.assign(cfg, PADRAO); LS.set('cfg', cfg); sliders(); };
+const st = t => { $('#st').textContent = t; };
+
+/* ---------- renderizador ---------- */
+const renderer = new THREE.WebGLRenderer({canvas: $('#gl'), antialias: false, alpha: false, powerPreference: 'high-performance'});
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace; renderer.autoClear = false; renderer.setPixelRatio(1); renderer.setClearColor(0x090d0f, 1);
+const gl = renderer.getContext();
+const scene = new THREE.Scene(), visao = new THREE.Group(), head = new THREE.Group(), mundo = new THREE.Group();
+scene.add(visao, head, mundo); scene.add(new THREE.HemisphereLight(0xffffff, 0x555566, 2.4)); const sol = new THREE.DirectionalLight(0xffffff, 1.6); sol.position.set(1, 3, 2); scene.add(sol);
+const olho = [new THREE.PerspectiveCamera(), new THREE.PerspectiveCamera()], mono = new THREE.PerspectiveCamera(); head.add(...olho); visao.add(mono);
+const NEAR = .05, FAR = 60, T = 1.2;                       // cada olho enxerga até tan = 1,2 (uns 100 graus)
+const zera = () => { renderer.resetState(); renderer.setClearColor(0x090d0f, 1); };
+let modo = 'oculos', fonte = null, rodando = false, eyes = null;
+let P = {x: .66, y: .37, cx: 0, cy: 0};                     // abertura da câmera (tangentes) no referencial da câmera
+let theta = 0;                                              // giro entre a câmera e a cabeça: 0 ou ±90 graus
+const uEye = {value: 0};
+
+/* imagem da câmera: malha que ganha relevo quando há profundidade */
+const GW = 64, GH = 64, NG = (GW + 1) * (GH + 1);
+const camTex = new THREE.Texture(); camTex.minFilter = camTex.magFilter = THREE.LinearFilter; camTex.generateMipmaps = false;
+const vidCam = new THREE.VideoTexture($('#cam'));
+const bgGeo = new THREE.PlaneGeometry(2, 2, GW, GH), bgPos = bgGeo.attributes.position, dSuave = new Float32Array(NG).fill(3), dNovo = new Float32Array(NG);
+const bg = new THREE.Mesh(bgGeo, new THREE.ShaderMaterial({uniforms: {map: {value: null}, flip: {value: 0}, luz: {value: 1}}, depthWrite: true,
+  vertexShader: `varying vec2 u;void main(){u=uv;vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;vec4 b=projectionMatrix*vec4(m.xyz*1.06+vec3(0.,0.,-.05),1.);gl_Position.z=b.z/b.w*gl_Position.w;}`,
+  fragmentShader: `varying vec2 u;uniform sampler2D map;uniform float flip,luz;void main(){vec2 c=vec2(u.x,flip>.5?1.-u.y:u.y);vec2 e=smoothstep(0.,.03,u)*smoothstep(0.,.03,1.-u);gl_FragColor=vec4(mix(vec3(.035,.05,.06),texture2D(map,c).rgb*luz,e.x*e.y),1.);}`}));
+bg.frustumCulled = false; bg.renderOrder = -100; bg.onAfterRender = () => { if (!opc.ocl) renderer.clearDepth(); }; visao.add(bg);
+const segD = (px, py, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], k = clamp(((px - a[0]) * dx + (py - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1); return Math.hypot(px - a[0] - dx * k, py - a[1] - dy * k); };
+let relSujo = true;
+function relevo(){                                          // profundidade do ambiente, com as mãos trazidas para a distância real delas
+  relSujo = false; const cx = opc.cam3d ? maos.map(m => { const g = m.tan.map(t => giro(t[0], t[1], theta)); g.push([g[0][0] * 2.2 - g[9][0] * 1.2, g[0][1] * 2.2 - g[9][1] * 1.2]); const X = g.map(q => q[0]), Y = g.map(q => q[1]), f = m.tam * .3; return {g, f, z: m.z, x0: Math.min(...X) - f, x1: Math.max(...X) + f, y0: Math.min(...Y) - f, y1: Math.max(...Y) + f}; }) : [];
+  for (let j = 0, n = 0; j <= GH; j++) for (let i = 0; i <= GW; i++, n++){
+    let d = opc.cam3d && temProf ? dSuave[n] : 3; const x = (i / GW * 2 - 1) * P.x + P.cx, y = (1 - j / GH * 2) * P.y + P.cy;
+    for (const h of cx) if (x > h.x0 && x < h.x1 && y > h.y0 && y < h.y1 && OSSOB.some(([a, b]) => segD(x, y, h.g[a], h.g[b]) < h.f)) d = Math.min(d, h.z);
+    bgPos.setXYZ(n, x * d, y * d, -d);
+  }
+  bgPos.needsUpdate = true;
+}
+
+/* última etapa: junta os dois olhos e compensa a curvatura das lentes */
+const pos = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({depthTest: false, depthWrite: false,
+  uniforms: {t: {value: null}, est: {value: 1}, mm: {value: new THREE.Vector2()}, rot: {value: new THREE.Vector2(1, 0)}, len: {value: 62}, dist: {value: 42}, k: {value: new THREE.Vector2()}, T: {value: T}, alerta: {value: 0}},
+  vertexShader: `varying vec2 n;void main(){n=position.xy;gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader: `varying vec2 n;uniform sampler2D t;uniform float est,len,dist,T,alerta;uniform vec2 mm,rot,k;
+  void main(){vec3 c;float v=0.;
+    if(est<.5){c=texture2D(t,n*.5+.5).rgb;v=dot(n,n)*.5;}
+    else{vec2 q=n*mm,p=vec2(rot.x*q.x+rot.y*q.y,-rot.y*q.x+rot.x*q.y);float s=p.x<0.?-1.:1.;vec2 r=(p-vec2(s*len*.5,0.))/dist;float r2=dot(r,r);vec2 a=r*(1.+k.x*r2+k.y*r2*r2)/T;v=dot(a,a);
+      vec2 w=smoothstep(1.,.94,abs(a));c=vec3(0.);if(w.x*w.y>0.){vec2 u=clamp(a*.5+.5,.001,.999);u.x=u.x*.5+(s>0.?.5:0.);c=texture2D(t,u).rgb*w.x*w.y;}}
+    c=mix(c,vec3(.9,.16,.08),alerta*smoothstep(.15,.9,v)*.75);gl_FragColor=vec4(c,1.);}`}));
+const cenaPos = new THREE.Scene(), camPos = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); pos.frustumCulled = false; cenaPos.add(pos);
+function preparaOlhos(W, H){
+  const N = Math.round(1024 * cfg.res / 8) * 8, w = modo === 'oculos' ? N * 2 : Math.round(W * Math.min(1, 1600 / Math.max(W, H)) * cfg.res), h = modo === 'oculos' ? N : Math.round(H * Math.min(1, 1600 / Math.max(W, H)) * cfg.res);
+  if (eyes && eyes.width === w && eyes.height === h) return;
+  eyes?.dispose(); eyes = new THREE.WebGLRenderTarget(w, h, {samples: 4, generateMipmaps: false}); eyes.scissorTest = true; pos.material.uniforms.t.value = eyes.texture;
+}
+function desenha(alvo, W, H){
+  if (relSujo) relevo();
+  preparaOlhos(W, H); const u = pos.material.uniforms;
+  if (modo === 'oculos'){
+    const t = T / cfg.zoom * NEAR, N = eyes.height;
+    for (const e of [0, 1]){
+      const c = olho[e]; c.position.x = (e ? .5 : -.5) * cfg.ipd / 1000; c.projectionMatrix.makePerspective(-t, t, t, -t, NEAR, FAR); c.projectionMatrixInverse.copy(c.projectionMatrix).invert();
+      eyes.viewport.set(e * N, 0, N, N); eyes.scissor.copy(eyes.viewport); renderer.setRenderTarget(eyes); renderer.clear(); uEye.value = e; renderer.render(scene, c);
+    }
+    const lado = cfg.tela * 25.4, r = Math.max(W, H) / Math.min(W, H), L = lado * r / Math.hypot(r, 1), C = L / r;
+    u.mm.value.set(W >= H ? L / 2 : C / 2, W >= H ? C / 2 : L / 2); u.rot.value.set(Math.cos(theta), Math.sin(theta));
+    u.len.value = cfg.lente; u.dist.value = cfg.dist; u.k.value.set(.34 * cfg.k, .2 * cfg.k); u.est.value = 1;
+  } else {
+    eyes.viewport.set(0, 0, eyes.width, eyes.height); eyes.scissor.copy(eyes.viewport); renderer.setRenderTarget(eyes); renderer.clear(); uEye.value = 0; renderer.render(scene, mono); u.est.value = 0;
+  }
+  renderer.setRenderTarget(alvo); renderer.render(cenaPos, camPos);
+}
+
+/* ---------- conversões entre imagem, tangentes e direção ---------- */
+const giro = (x, y, a) => [Math.cos(a) * x - Math.sin(a) * y, Math.sin(a) * x + Math.cos(a) * y];
+function imgTan(u, v){ const [nx, ny] = giro(2 * u - 1, 1 - 2 * v, theta); return giro(nx * P.x + P.cx, ny * P.y + P.cy, -theta); }   // imagem em pé -> cabeça
+function dirDe(t, out){ return out.set(t[0], t[1], -1).applyQuaternion(head.quaternion).normalize(); }
+
+/* ---------- captura da câmera do AR (para mãos e cores do mapa) ---------- */
+const cap = {w: 0, h: 0, rt: null, pbo: null, sync: null, t: 0, img: null, inv: new THREE.Matrix4(), invN: new THREE.Matrix4(), th: 0, nova: false};
+const capMat = new THREE.ShaderMaterial({depthTest: false, uniforms: {map: {value: null}, flip: {value: 0}, r: {value: new THREE.Vector2(1, 0)}}, vertexShader: `varying vec2 n;void main(){n=vec2(position.x,-position.y);gl_Position=vec4(position.xy,0.,1.);}`,
+  fragmentShader: `varying vec2 n;uniform sampler2D map;uniform float flip;uniform vec2 r;void main(){vec2 v=vec2(r.x*n.x-r.y*n.y,r.y*n.x+r.x*n.y)*.5+.5;if(flip>.5)v.y=1.-v.y;gl_FragColor=vec4(texture2D(map,v).rgb,1.);}`});
+const cenaCap = new THREE.Scene(), mCap = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), capMat); mCap.frustumCulled = false; cenaCap.add(mCap);
+function captura(now){
+  if (cap.sync){
+    const s = gl.clientWaitSync(cap.sync, 0, 0); if (s === gl.TIMEOUT_EXPIRED) return;
+    gl.deleteSync(cap.sync); cap.sync = null; const buf = new Uint8ClampedArray(cap.w * cap.h * 4);
+    gl.bindBuffer(gl.PIXEL_PACK_BUFFER, cap.pbo); gl.getBufferSubData(gl.PIXEL_PACK_BUFFER, 0, buf); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+    cap.img = new ImageData(buf, cap.w, cap.h); cap.inv.copy(cap.invN); cap.nova = true; return;
+  }
+  if (now - cap.t < ritmo) return; cap.t = now;
+  const vert = Math.abs(theta) > .1, a = vert ? P.y / P.x : P.x / P.y, w = a >= 1 ? 384 : Math.round(384 * a), h = a >= 1 ? Math.round(384 / a) : 384;
+  if (w !== cap.w || h !== cap.h){ cap.w = w; cap.h = h; cap.rt?.dispose(); cap.rt = new THREE.WebGLRenderTarget(w, h, {depthBuffer: false, generateMipmaps: false}); if (cap.pbo) gl.deleteBuffer(cap.pbo); cap.pbo = gl.createBuffer(); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, cap.pbo); gl.bufferData(gl.PIXEL_PACK_BUFFER, w * h * 4, gl.STREAM_READ); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null); }
+  capMat.uniforms.map.value = camTex; capMat.uniforms.flip.value = +cfg.flip; capMat.uniforms.r.value.set(Math.cos(theta), Math.sin(theta));
+  renderer.setRenderTarget(cap.rt); renderer.render(cenaCap, camPos);
+  gl.bindBuffer(gl.PIXEL_PACK_BUFFER, cap.pbo); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, 0); gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+  cap.sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); cap.th = theta;
+  cap.invN.compose(visao.position, visao.quaternion, V3(1, 1, 1)).invert();
+}
+const _c = V3();
+function corEm(x, y, z){                                    // cor da câmera em um ponto do ambiente
+  if (!cap.img) return null; _c.set(x, y, z).applyMatrix4(cap.inv); if (_c.z > -.1) return null;
+  const [hx, hy] = giro((_c.x / -_c.z - P.cx) / P.x, (_c.y / -_c.z - P.cy) / P.y, -cap.th); if (Math.abs(hx) > .98 || Math.abs(hy) > .98) return null;
+  const i = ((((1 - hy) / 2 * cap.h) | 0) * cap.w + (((hx + 1) / 2 * cap.w) | 0)) * 4, d = cap.img.data; return [d[i], d[i + 1], d[i + 2]];
+}
+
+/* ---------- mapa do ambiente ---------- */
+const VX = .05, MAX = 40000, CMIN = 3;
+const mapa = {n: 0, idx: new Map(), keys: new Int32Array(MAX), cnt: new Float32Array(MAX), pos: new Float32Array(MAX * 3), col: new Float32Array(MAX * 3), ligado: true, estilo: 0, piso: null, medida: '', t: 0, up: 0, rr: 0, sujo: false, passos: []};
+const ESTILOS = ['Cores reais', 'Relevo', 'Oculto'];
+const mGeo = new THREE.BufferGeometry();
+mGeo.setAttribute('position', new THREE.BufferAttribute(mapa.pos, 3).setUsage(THREE.DynamicDrawUsage)); mGeo.setAttribute('cor', new THREE.BufferAttribute(mapa.col, 3).setUsage(THREE.DynamicDrawUsage)); mGeo.setAttribute('cnt', new THREE.BufferAttribute(mapa.cnt, 1).setUsage(THREE.DynamicDrawUsage)); mGeo.setDrawRange(0, 0);
+const mMat = new THREE.ShaderMaterial({uniforms: {px: {value: 512}, est: {value: 0}, esp: {value: 0}, luz: {value: 1}, piso: {value: -1.5}, cam: {value: new THREE.Matrix4()}, ab: {value: new THREE.Vector4()}},
+  vertexShader: `attribute vec3 cor;attribute float cnt;varying vec3 c;varying float redondo;uniform float px,est,esp,piso,luz;uniform mat4 cam;uniform vec4 ab;void main(){vec4 m=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*m;float h=clamp((position.y-piso)/2.4,0.,1.);
+    c=(est<.5?cor:mix(mix(vec3(.12,.5,.62),vec3(.98,.86,.55),smoothstep(0.,.5,h)),vec3(1.,.42,.24),smoothstep(.5,1.,h)))*luz;
+    vec4 v=cam*vec4(position,1.);vec2 q=abs((v.xy/-v.z-ab.zw)/ab.xy);bool dentro=esp<.5&&v.z<0.&&max(q.x,q.y)<.97;redondo=dentro||est>.5?1.:0.;
+    gl_PointSize=max(2.,px*projectionMatrix[1][1]*${VX}*(redondo>.5?.3:1.3)/-m.z);if(cnt<${CMIN}.||(dentro&&est<.5&&cnt>7.))gl_Position=vec4(9.,9.,9.,1.);}`,
+  fragmentShader: `varying vec3 c;varying float redondo;void main(){vec2 d=gl_PointCoord-.5;if(redondo>.5&&dot(d,d)>.25)discard;gl_FragColor=vec4(c,1.);}`});
+const mPts = new THREE.Points(mGeo, mMat); mPts.frustumCulled = false; mundo.add(mPts);
+const chave = (x, y, z) => ((x + 512 & 1023) << 20) | ((y + 512 & 1023) << 10) | (z + 512 & 1023);
+function poe(x, y, z){
+  const k = chave(Math.floor(x / VX), Math.floor(y / VX), Math.floor(z / VX)); let i = mapa.idx.get(k); const p = mapa.pos, c = mapa.col;
+  if (i === undefined){ if (mapa.n >= MAX) return; i = mapa.n++; mapa.idx.set(k, i); mapa.keys[i] = k; mapa.cnt[i] = 0; p[i * 3] = x; p[i * 3 + 1] = y; p[i * 3 + 2] = z; c[i * 3] = c[i * 3 + 1] = c[i * 3 + 2] = .6; }
+  const n = mapa.cnt[i] = Math.min(30, mapa.cnt[i] + 1), a = 1 / Math.min(n, 10); p[i * 3] = lerp(p[i * 3], x, a); p[i * 3 + 1] = lerp(p[i * 3 + 1], y, a); p[i * 3 + 2] = lerp(p[i * 3 + 2], z, a);
+  const q = corEm(x, y, z); if (q) for (let m = 0; m < 3; m++) c[i * 3 + m] = lerp(c[i * 3 + m], q[m] / 255, n < 2 ? 1 : .3);
+}
+function tira(i){
+  const u = --mapa.n; mapa.idx.delete(mapa.keys[i]); if (i === u) return;
+  mapa.keys[i] = mapa.keys[u]; mapa.cnt[i] = mapa.cnt[u]; mapa.idx.set(mapa.keys[i], i); for (let m = 0; m < 3; m++){ mapa.pos[i * 3 + m] = mapa.pos[u * 3 + m]; mapa.col[i * 3 + m] = mapa.col[u * 3 + m]; }
+}
+const mV = new THREE.Matrix4(), mI = new THREE.Matrix4(), _v = V3();
+function mapeia(now){
+  if (now - mapa.t < 125) return; mapa.t = now; mV.compose(visao.position, visao.quaternion, V3(1, 1, 1)); mI.copy(mV).invert();
+  const perto = maos.length ? .85 : .45;
+  for (let j = 0, n = 0; j <= GH; j++) for (let i = 0; i <= GW; i++, n++){
+    const d = dNovo[n]; if (d < perto || d > 5 || i === GW || j === GH) continue; if (Math.abs(dNovo[n + 1] - d) > .12 * d || Math.abs(dNovo[n + GW + 1] - d) > .12 * d) continue;
+    _v.set(((i / GW * 2 - 1) * P.x + P.cx) * d, ((1 - j / GH * 2) * P.y + P.cy) * d, -d).applyMatrix4(mV); poe(_v.x, _v.y, _v.z);
+  }
+  for (let m = 0; m < 1500 && mapa.n; m++){                // apaga o que sumiu: se a câmera vê através, não está mais ali
+    if (mapa.rr >= mapa.n) mapa.rr = 0; const i = mapa.rr++; _v.fromArray(mapa.pos, i * 3).applyMatrix4(mI); const z = -_v.z; if (z < .4 || z > 4.5) continue;
+    const nx = (_v.x / z - P.cx) / P.x, ny = (_v.y / z - P.cy) / P.y; if (Math.abs(nx) > .95 || Math.abs(ny) > .95) continue;
+    const d = dNovo[Math.round((1 - ny) / 2 * GH) * (GW + 1) + Math.round((nx + 1) / 2 * GW)]; if (d > z * 1.12 + .2 && (mapa.cnt[i] -= 2) <= 0) tira(i);
+  }
+  mapa.sujo = true;
+}
+function mapaTela(now){
+  if (mapa.sujo && now - mapa.up > 240){ mapa.up = now; mapa.sujo = false; mGeo.setDrawRange(0, mapa.n); for (const k of ['position', 'cor', 'cnt']) mGeo.attributes[k].needsUpdate = true; achaPiso(); }
+  mPts.visible = mapa.estilo < 2 && mapa.n > 0 && !esfera.visible; mMat.uniforms.est.value = mapa.estilo; mMat.uniforms.esp.value = +(ambiente === 2); mMat.uniforms.luz.value = ambiente === 1 ? .16 : ambiente === 2 ? 1 : .8; mMat.uniforms.cam.value.copy(visao.matrixWorld).invert(); mMat.uniforms.ab.value.set(P.x, P.y, P.cx, P.cy); mMat.uniforms.piso.value = piso(); mMat.uniforms.px.value = eyes ? eyes.height / 2 : 512;
+}
+const piso = () => mapa.piso ?? visaoInicialY - 1.45; let visaoInicialY = 0;
+function achaPiso(){
+  const h = new Float32Array(120); let m = 0; for (let i = 0; i < mapa.n; i++) if (mapa.cnt[i] >= CMIN){ const b = Math.floor((mapa.pos[i * 3 + 1] - head.position.y + 3) / .05); if (b >= 0 && b < 120) h[b]++; }
+  for (let b = 0; b < 48; b++) m = Math.max(m, h[b]); if (m < 60) return;            // só abaixo de 60 cm da cabeça
+  for (let b = 0; b < 48; b++) if (h[b] > m * .35){ const y = head.position.y - 3 + (b + .5) * .05; mapa.piso = mapa.piso === null ? y : lerp(mapa.piso, y, .3); break; }
+}
+function mede(){                                            // retângulo mais justo em volta do que foi visto
+  const pts = []; const p0 = piso(); let alto = 0; const passo = Math.max(1, Math.floor(mapa.n / 2500));
+  for (let i = 0; i < mapa.n; i += passo) if (mapa.cnt[i] >= CMIN){ pts.push([mapa.pos[i * 3], mapa.pos[i * 3 + 2]]); alto = Math.max(alto, mapa.pos[i * 3 + 1] - p0); }
+  if (pts.length < 150){ mapa.medida = ''; return null; } let b = null;
+  for (let g = 0; g < 90; g += 5){ const a = g * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), X = pts.map(q => q[0] * c + q[1] * s).sort((x, y) => x - y), Z = pts.map(q => q[1] * c - q[0] * s).sort((x, y) => x - y), k = Math.floor(pts.length * .015), x0 = X[k], x1 = X[X.length - 1 - k], z0 = Z[k], z1 = Z[Z.length - 1 - k], ar = (x1 - x0) * (z1 - z0); if (!b || ar < b.ar) b = {ar, a, x0, x1, z0, z1}; }
+  const f = v => v.toFixed(1).replace('.', ','), l = [b.x1 - b.x0, b.z1 - b.z0].sort((x, y) => y - x); mapa.medida = `cerca de ${f(l[0])} × ${f(l[1])} m`; mapa.alto = alto; return b;
+}
+function planta(ctx, x0, y0, S, eu){
+  const b = mede(); ctx.save(); ctx.beginPath(); ctx.roundRect(x0, y0, S, S, 14); ctx.clip(); ctx.fillStyle = '#0c1113'; ctx.fillRect(x0, y0, S, S);
+  if (b){
+    const c = Math.cos(b.a), s = Math.sin(b.a), L = Math.max(b.x1 - b.x0, b.z1 - b.z0) * 1.16, e = S / L, mx = (b.x0 + b.x1) / 2, mz = (b.z0 + b.z1) / 2, tela = (x, z) => [x0 + S / 2 + (x * c + z * s - mx) * e, y0 + S / 2 + (z * c - x * s - mz) * e], p0 = piso(), q = Math.max(2, VX * e * 1.15);
+    for (const alto of [false, true]) for (let i = 0; i < mapa.n; i++){ if (mapa.cnt[i] < CMIN) continue; const h = mapa.pos[i * 3 + 1] - p0; if (h > 2.1 || (h > .25) !== alto) continue; const [X, Y] = tela(mapa.pos[i * 3], mapa.pos[i * 3 + 2]); ctx.fillStyle = alto ? (h > 1.3 ? 'rgba(243,245,244,.5)' : 'rgba(255,106,61,.4)') : '#26444a'; ctx.fillRect(X - q / 2, Y - q / 2, q, q); }
+    if (eu){ const [X, Y] = tela(head.position.x, head.position.z), d = V3(0, 0, -1).applyQuaternion(head.quaternion), [X2, Y2] = tela(head.position.x + d.x * .5, head.position.z + d.z * .5); ctx.strokeStyle = ctx.fillStyle = '#7fd6ff'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(X, Y); ctx.lineTo(X2, Y2); ctx.stroke(); ctx.beginPath(); ctx.arc(X, Y, 9, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x0 + 18, y0 + S - 18); ctx.lineTo(x0 + 18 + e, y0 + S - 18); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.font = `600 ${S / 20}px Roboto,sans-serif`; ctx.textAlign = 'left'; ctx.fillText('1 m', x0 + 18, y0 + S - 28);
+  } else { ctx.fillStyle = '#a5b0b5'; ctx.font = `500 ${S / 16}px Roboto,sans-serif`; ctx.textAlign = 'center'; const l = temProf || fonte !== 'xr' && !rodando ? ['Olhe devagar em volta', 'para desenhar a planta'] : fonte === 'xr' ? ['Este celular ainda não', 'enviou profundidade'] : ['Mapear precisa do ARCore,', 'que não está ativo aqui']; l.forEach((q, i) => ctx.fillText(q, x0 + S / 2, y0 + S / 2 + (i - .3) * S / 12)); }
+  ctx.restore();
+}
+function limpaMapa(){ mapa.n = 0; mapa.idx.clear(); mapa.piso = null; mapa.medida = ''; mapa.sujo = true; }
+let obst = 0, tObst = 0;
+function obstaculo(now){
+  if (now - tObst < 250) return; tObst = now; let q = 0; const h = head.position, p0 = piso() + .3;
+  for (let i = 0; i < mapa.n; i++){ if (mapa.cnt[i] < 5) continue; const x = mapa.pos[i * 3] - h.x, y = mapa.pos[i * 3 + 1], z = mapa.pos[i * 3 + 2] - h.z; if (x * x + z * z < .2 && y > p0 && y < h.y + .15) q++; }
+  const a = q > 14 ? 1 : 0; if (a && !obst) bip(220, .15); obst = a;
+}
+
+/* ---------- profundidade e superfícies ---------- */
+let temProf = false, tProf = 0, hitRes = null;
+function leProf(f, view, now){
+  if (now - tProf < 66) return; tProf = now; let di = null; try { di = f.getDepthInformation(view); } catch {} if (!di) return;
+  for (let j = 0, n = 0; j <= GH; j++) for (let i = 0; i <= GW; i++, n++){ let d = 0; try { d = di.getDepthInMeters(clamp(i / GW, .003, .997), clamp(j / GH, .003, .997)); } catch {} dNovo[n] = d; if (d > .1) dSuave[n] = lerp(dSuave[n], clamp(d, .3, 7), temProf ? .4 : 1); }
+  temProf = true; relSujo = true; if (mapa.ligado && !prep) mapeia(now);
+}
+function profEm(nx, ny){ if (Math.abs(nx) > .97 || Math.abs(ny) > .97) return 0; return dSuave[Math.round((1 - ny) / 2 * GH) * (GW + 1) + Math.round((nx + 1) / 2 * GW)]; }
+function superficie(t){                                     // ponto e inclinação da superfície real na direção apontada
+  if (temProf){
+    const [tx, ty] = giro(t[0], t[1], theta), nx = (tx - P.cx) / P.x, ny = (ty - P.cy) / P.y, p = (a, b) => { const d = profEm(a, b); return d ? V3((a * P.x + P.cx) * d, (b * P.y + P.cy) * d, -d) : null; };
+    const o = p(nx, ny), a = p(nx - .1, ny), b = p(nx + .1, ny), c = p(nx, ny - .14), d = p(nx, ny + .14); if (!o || !a || !b || !c || !d) return null;
+    const n = b.sub(a).cross(d.sub(c)).normalize(); if (!isFinite(n.x)) return null; return {p: o.applyQuaternion(visao.quaternion).add(visao.position), n: n.applyQuaternion(visao.quaternion)};
+  }
+  return hitRes;
+}
+
+/* ---------- mãos ---------- */
+let hl = null, maos = [], ritmo = 55, tMao = 0, lastVid = -1, ts = 0, mostraMao = true, troca = LS.get('troca', false);
+async function carregaMaos(){
+  if (hl) return; const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14', {FilesetResolver, HandLandmarker} = await import(base + '/vision_bundle.mjs'), files = await FilesetResolver.forVisionTasks(base + '/wasm');
+  const o = d => ({baseOptions: {modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task', delegate: d}, runningMode: 'VIDEO', numHands: 2, minHandDetectionConfidence: .5, minTrackingConfidence: .5});
+  try { hl = await HandLandmarker.createFromOptions(files, o('GPU')); } catch { hl = await HandLandmarker.createFromOptions(files, o('CPU')); }
+}
+const D2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), D3 = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z);
+const OSSOS = [[0, 1], [1, 2], [2, 3], [3, 4], [0, 5], [5, 6], [6, 7], [7, 8], [5, 9], [9, 10], [10, 11], [11, 12], [9, 13], [13, 14], [14, 15], [15, 16], [13, 17], [17, 18], [18, 19], [19, 20], [0, 17]], OSSOB = [...OSSOS, [0, 21]];
+function detecta(now){
+  if (!hl) return; let src = null;
+  if (fonte === 'xr'){ if (!cap.nova) return; cap.nova = false; src = cap.img; } else { const v = $('#cam'); if (v.readyState < 2 || v.currentTime === lastVid || now - tMao < ritmo) return; lastVid = v.currentTime; src = v; }
+  tMao = now; ts = Math.max(ts + 1, Math.round(now)); const t0 = performance.now(); let r; try { r = hl.detectForVideo(src, ts); } catch { return; }
+  ritmo = lerp(ritmo, clamp((performance.now() - t0) * 2.2, 45, 130), .15); leMaos(r, now);
+}
+function leMaos(r, now){
+  const lados = r.handednesses || r.handedness || [], velhas = [...maos];
+  maos = (r.landmarks || []).map((lm, i) => {
+    const w = r.worldLandmarks[i], tan = lm.map(p => imgTan(p.x, p.y)); let a = 0, b = 0;
+    for (const [x, y] of [[0, 5], [0, 17], [5, 17], [0, 9]]){ a += Math.hypot(w[x].x - w[y].x, w[x].y - w[y].y); b += D2(tan[x], tan[y]); }
+    const z = clamp(a / (b || 1), .15, 1.2), z0 = (w[0].z + w[5].z + w[17].z) / 3, n = lados[i]?.[0]?.categoryName, lado = n ? ((n === 'Left') !== troca ? 'E' : 'D') : '?', iv = velhas.reduce((q, m, j) => { const d = D2(m.tan[0], tan[0]); return d < .35 && (q < 0 || d < D2(velhas[q].tan[0], tan[0])) ? j : q; }, -1), v = iv < 0 ? null : velhas.splice(iv, 1)[0], k = v ? .6 : 1;
+    const J = tan.map((t, q) => { const d = Math.max(.1, z + w[q].z - z0), p = V3(t[0] * d, t[1] * d, -d); return v ? v.J[q].clone().lerp(p, k) : p; }), T2 = tan.map((t, q) => v ? [lerp(v.tan[q][0], t[0], .65), lerp(v.tan[q][1], t[1], .65)] : t);
+    const tam = D2(T2[0], T2[9]) || 1, pd = D2(T2[4], T2[8]) / tam, ext = (t, p) => D3(w[0], w[t]) > D3(w[0], w[p]) * 1.12, dedos = [[8, 6], [12, 10], [16, 14], [20, 18]];
+    return {J, tan: T2, lado, tam, pd, z: v ? lerp(v.z, z, .4) : z, pinca: v?.pinca ? pd < .5 : pd < .33, aponta: ext(8, 6) && !ext(12, 10) && !ext(16, 14) && pd > .42, aberta: pd > .6 && dedos.every(d => ext(...d)), punho: dedos.every(([t, p]) => D3(w[0], w[t]) < D3(w[0], w[p]))};
+  });
+  relSujo = true; maos.sort((a, b) => (b.lado === 'D') - (a.lado === 'D')); if (maos.length) vistaMao = now;
+}
+let vistaMao = -1e9;
+const jG = new THREE.InstancedMesh(new THREE.SphereGeometry(.0045, 10, 8), new THREE.MeshBasicMaterial({color: 0xffffff, depthTest: false, transparent: true}), 42); jG.frustumCulled = false; jG.renderOrder = 90;
+const oG = new THREE.LineSegments(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(OSSOS.length * 12), 3)), new THREE.LineBasicMaterial({color: 0x7fd6ff, depthTest: false, transparent: true, opacity: .85})); oG.frustumCulled = false; oG.renderOrder = 89; head.add(jG, oG);
+const _m = new THREE.Matrix4();
+function pintaMaos(){
+  let n = 0, s = 0; const a = oG.geometry.attributes.position;
+  if (mostraMao) for (const m of maos){ for (const p of m.J) jG.setMatrixAt(n++, _m.makeTranslation(p.x, p.y, p.z)); for (const [i, j] of OSSOS){ a.setXYZ(s++, ...m.J[i].toArray()); a.setXYZ(s++, ...m.J[j].toArray()); } }
+  jG.count = n; jG.instanceMatrix.needsUpdate = true; oG.geometry.setDrawRange(0, s); a.needsUpdate = true;
+}
+
+/* ---------- janelas ---------- */
+const janelas = [], alvos = [];
+class Painel {
+  constructor(w, h, pinta, dens = 1000){
+    this.w = w; this.h = h; this.pinta = pinta; this.cv = document.createElement('canvas'); this.cv.width = Math.round(w * dens); this.cv.height = Math.round(h * dens); this.W = this.cv.width; this.H = this.cv.height; this.c = this.cv.getContext('2d');
+    this.tex = new THREE.CanvasTexture(this.cv); this.tex.anisotropy = 4; this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({map: this.tex, transparent: true, toneMapped: false})); this.mesh.userData.painel = this; this.sobre = -1; this.bt = []; this.id = ++Painel.n;
+  }
+  redesenha(){
+    const c = this.c; this.bt = []; c.clearRect(0, 0, this.W, this.H); c.fillStyle = 'rgba(20,24,27,.93)'; c.beginPath(); c.roundRect(2, 2, this.W - 4, this.H - 4, 34); c.fill(); c.strokeStyle = 'rgba(255,255,255,.22)'; c.lineWidth = 3; c.stroke(); this.pinta(this, c); this.tex.needsUpdate = true;
+  }
+  txt(t, x, y, px, {cor = '#f3f5f4', peso = 600, al = 'left', max} = {}){ const c = this.c; c.font = `${peso} ${px}px Roboto,system-ui,sans-serif`; c.fillStyle = cor; c.textAlign = al; c.textBaseline = 'middle'; c.fillText(t, x, y, max); }
+  botao(x, y, w, h, t, ato, {on = false, px = 34} = {}){
+    const i = this.bt.length, s = i === this.sobre, c = this.c; this.bt.push({x, y, w, h, ato}); c.beginPath(); c.roundRect(x, y, w, h, 20); c.fillStyle = s ? '#f3f5f4' : on ? '#ff6a3d' : '#2b343a'; c.fill(); this.txt(t, x + w / 2, y + h / 2 + 2, px, {cor: s || on ? '#14181b' : '#f3f5f4', al: 'center', max: w - 20});
+  }
+  acha(uv){ const x = uv.x * this.W, y = (1 - uv.y) * this.H; return this.bt.findIndex(b => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h); }
+  passa(i){ if (i !== this.sobre){ this.sobre = i; this.redesenha(); } }
+}
+Painel.n = 0;
+function janela(nome, filhos, {az = 0, alt = 0, r = 1.4, ferr = false, vis = true} = {}){ const g = new THREE.Group(); g.userData = {nome, az, alt, r, ferr, janela: true}; for (const f of filhos){ const m = f.mesh || f; m.userData.raiz = g; g.add(m); if (f.mesh) alvos.push(m); } g.visible = vis; mundo.add(g); janelas.push(g); return g; }
+const opc = {cam3d: true, ocl: false, ima: true}; let ambiente = 0; const AMB = ['Sala', 'Cinema', 'Espaço'];
+
+/* tela de cinema */
+const vid = document.createElement('video'); vid.playsInline = true; vid.loop = true; vid.crossOrigin = 'anonymous'; const vidTex = new THREE.VideoTexture(vid); vidTex.minFilter = THREE.LinearFilter; vidTex.generateMipmaps = false; let temVid = false;
+const vazio = document.createElement('canvas'); vazio.width = 1280; vazio.height = 720; const vazioTex = new THREE.CanvasTexture(vazio);
+{ const c = vazio.getContext('2d'); c.fillStyle = '#26444a'; c.fillRect(0, 0, 1280, 720); c.fillStyle = '#17292d'; c.fillRect(0, 520, 1280, 200); c.fillStyle = '#ff6a3d'; c.beginPath(); c.arc(640, 270, 92, 0, 7); c.fill(); c.fillStyle = '#14181b'; c.beginPath(); c.moveTo(612, 222); c.lineTo(692, 270); c.lineTo(612, 318); c.fill(); c.fillStyle = '#f3f5f4'; c.textAlign = 'center'; c.font = '700 54px Roboto,sans-serif'; c.fillText('Sua tela de cinema', 640, 440); c.font = '400 36px Roboto,sans-serif'; c.fillText('Antes de entrar, escolha um vídeo', 640, 580); c.fillText('ou conecte o computador', 640, 628); }
+const uFmt = {value: 0}, uVid = {value: vazioTex};
+const vidVS = `varying vec2 u;varying vec3 d;void main(){u=uv;d=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+const telaMat = new THREE.ShaderMaterial({uniforms: {t: uVid, f: uFmt, e: uEye}, vertexShader: vidVS, fragmentShader: `varying vec2 u;uniform sampler2D t;uniform float f,e;void main(){vec2 c=u;if(f>.5&&f<1.5)c.x=c.x*.5+e*.5;else if(f>1.5&&f<2.5)c.y=c.y*.5+(e<.5?.5:0.);gl_FragColor=vec4(texture2D(t,c).rgb,1.);}`});
+const tela = new THREE.Mesh(new THREE.PlaneGeometry(1.6, .9), telaMat); alvos.push(tela);
+const esfera = new THREE.Mesh(new THREE.SphereGeometry(30, 48, 32), new THREE.ShaderMaterial({side: THREE.BackSide, depthWrite: false, uniforms: {t: uVid, f: uFmt, e: uEye}, vertexShader: vidVS, fragmentShader: `varying vec3 d;uniform sampler2D t;uniform float f,e;void main(){vec3 n=normalize(d);float a=atan(n.x,-n.z)/6.2831853,b=asin(clamp(n.y,-1.,1.))/3.14159265+.5;vec2 c=vec2(a+.5,b);if(f>4.5){c.x=a*2.+.5;if(c.x<0.||c.x>1.){gl_FragColor=vec4(0.,0.,0.,1.);return;}c.x=c.x*.5+e*.5;}else if(f>3.5)c.y=c.y*.5+(e<.5?.5:0.);gl_FragColor=vec4(texture2D(t,c).rgb,1.);}`})); esfera.renderOrder = -90; esfera.visible = false; mundo.add(esfera);
+const FMT = ['2D', '3D lado', '3D cima', '360°', '360° 3D', '180° 3D'];
+const ctl = new Painel(1.16, .13, p => { const b = [['Voltar 10 s', 'vidMenos'], [vid.paused ? 'Tocar' : 'Pausar', 'vidPlay'], ['Avançar 10 s', 'vidMais'], [vid.muted ? 'Com som' : 'Sem som', 'vidSom'], [FMT[uFmt.value], 'vidFmt']]; b.forEach(([t, a], i) => p.botao(18 + i * 226, 18, 214, 94, t, a, {on: a === 'vidPlay'})); }); ctl.mesh.position.y = -.55;
+const jTela = janela('tela', [tela, ctl], {az: 0, alt: 4, r: 2.1});
+function proporcao(){ let a = vid.videoWidth && vid.videoHeight ? vid.videoWidth / vid.videoHeight : 16 / 9; if (uFmt.value === 1 && a > 2.6) a /= 2; if (uFmt.value === 2 && a < 1.2) a *= 2; const h = Math.min(.9, 1.6 / a); tela.scale.set(h * a / 1.6, h / .9, 1); ctl.mesh.position.y = -h / 2 - .1; }
+vid.addEventListener('loadedmetadata', proporcao); vid.addEventListener('resize', proporcao); for (const e of ['play', 'pause', 'volumechange']) vid.addEventListener(e, () => ctl.redesenha());
+function formato(v){ uFmt.value = v; $('#fmt').value = v; esfera.visible = v > 2 && temVid; tela.visible = v < 3; proporcao(); ctl.redesenha(); }
+
+/* relógio e clima de São Paulo */
+let clima = null;
+const TEMPO = c => c === 0 ? 'Céu limpo' : c <= 2 ? 'Poucas nuvens' : c === 3 ? 'Nublado' : c <= 48 ? 'Neblina' : c <= 57 ? 'Garoa' : c <= 67 ? 'Chuva' : c <= 77 ? 'Neve' : c <= 82 ? 'Pancadas de chuva' : 'Tempestade';
+const pRel = new Painel(.56, .4, p => {
+  const d = new Date(); p.txt(d.toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}), 34, 88, 108, {peso: 700}); p.txt(d.toLocaleDateString('pt-BR', {weekday: 'long', day: 'numeric', month: 'long'}), 36, 164, 32, {cor: '#a5b0b5', peso: 400, max: 490});
+  if (!clima){ p.txt('Clima indisponível agora', 36, 270, 32, {cor: '#a5b0b5', peso: 400}); return; } p.txt(clima.t + '°', 524, 88, 72, {al: 'right'}); p.txt(`São Paulo, ${clima.d}`, 36, 222, 32, {max: 490}); clima.h.forEach(([h, t, ch], i) => { const x = 74 + i * 103; p.txt(h, x, 286, 27, {al: 'center', cor: '#a5b0b5', peso: 400}); p.txt(t, x, 326, 34, {al: 'center'}); p.txt(ch, x, 364, 25, {al: 'center', cor: '#7fd6ff', peso: 500}); });
+});
+const jRel = janela('relogio', [pRel], {az: -46, alt: 6, r: 1.7});
+async function buscaClima(){
+  try { const r = await (await fetch('https://api.open-meteo.com/v1/forecast?latitude=-23.55&longitude=-46.63&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability&timezone=America%2FSao_Paulo&forecast_days=2')).json(), i = r.hourly.time.findIndex(t => t > r.current.time); clima = {t: Math.round(r.current.temperature_2m), d: TEMPO(r.current.weather_code), h: [0, 2, 4, 6, 8].map(k => [r.hourly.time[i + k].slice(11, 13) + 'h', Math.round(r.hourly.temperature_2m[i + k]) + '°', r.hourly.precipitation_probability[i + k] + '%'])}; } catch { clima = null; } pRel.redesenha();
+}
+
+/* painel do mapa */
+const pMapa = new Painel(.96, .6, p => {
+  planta(p.c, 24, 24, 552, true); p.txt('Mapa do ambiente', 600, 62, 40, {max: 340}); p.txt(mapa.medida || 'Ainda sem medida', 600, 112, 30, {cor: '#a5b0b5', peso: 400, max: 340}); p.txt(mapa.n.toLocaleString('pt-BR') + ' pontos', 600, 154, 30, {cor: '#a5b0b5', peso: 400});
+  p.botao(600, 196, 336, 84, mapa.ligado ? 'Pausar' : 'Continuar', 'mapaLiga', {on: mapa.ligado}); p.botao(600, 294, 336, 84, 'Ver: ' + ESTILOS[mapa.estilo], 'mapaEstilo', {px: 31}); p.botao(600, 392, 336, 84, 'Começar de novo', 'mapaLimpa'); p.botao(600, 490, 336, 84, 'Fechar', 'fecha:mapa');
+});
+const jMapa = janela('mapa', [pMapa], {az: 46, alt: 2, r: 1.7});
+
+/* menu */
+const pMenu = new Painel(.84, .72, p => {
+  p.txt('Menu', 34, 54, 44, {peso: 700}); p.botao(660, 20, 156, 70, 'Fechar', 'fecha:menu', {px: 30});
+  const B = [['Tela', 'abre:tela', jTela.visible], ['Relógio', 'abre:relogio', jRel.visible], ['Mapa', 'abre:mapa', jMapa.visible], ['Desenhar', 'desenha', ferr === 'desenho'], ['Balões', 'joga', ferr === 'jogo'], ['Objeto 3D', 'objeto'], ['Ver: ' + AMB[ambiente], 'ambiente'], ['Câmera 3D', 'op:cam3d', opc.cam3d], ['Real na frente', 'op:ocl', opc.ocl], ['Grudar em paredes', 'op:ima', opc.ima], ['Trocar mãos', 'troca', troca], ['Mostrar mãos', 'mostraMao', mostraMao], ['Apagar objetos', 'limpaObj'], ['Centralizar', 'centraliza'], ['Sair', 'sair']];
+  B.forEach(([t, a, on], i) => p.botao(24 + (i % 3) * 268, 108 + Math.floor(i / 3) * 118, 256, 106, t, a, {on, px: 30}));
+});
+const jMenu = janela('menu', [pMenu], {az: 0, alt: -2, r: .95, ferr: true, vis: false});
+const pChip = new Painel(.24, .1, p => p.botao(10, 10, 220, 80, 'Menu', 'menu')), jChip = janela('chip', [pChip], {az: 0, alt: -34, r: .95, ferr: true});
+
+/* desenho no ar */
+let ferr = 'ui', cor = 0; const CORES = ['#7fd6ff', '#ff6a3d', '#ffd84a', '#7ee081', '#ffffff'], MT = 9000;
+const pDes = new Painel(1.02, .13, p => { CORES.forEach((c, i) => { p.botao(18 + i * 92, 18, 80, 94, '', 'cor:' + i, {on: i === cor}); p.c.fillStyle = c; p.c.beginPath(); p.c.arc(58 + i * 92, 65, 27, 0, 7); p.c.fill(); }); [['Desfazer', 'desfaz'], ['Limpar', 'limpaDes'], ['Pronto', 'ui']].forEach(([t, a], i) => p.botao(484 + i * 176, 18, 164, 94, t, a, {on: a === 'ui', px: 31})); });
+const jDes = janela('desbar', [pDes], {az: 0, alt: -20, r: 1.1, ferr: true, vis: false});
+const tubo = new THREE.CylinderGeometry(1, 1, 1, 7); tubo.rotateX(Math.PI / 2); tubo.translate(0, 0, .5);
+const tinta = new THREE.InstancedMesh(tubo, new THREE.MeshLambertMaterial(), MT); tinta.count = 0; tinta.frustumCulled = false; tinta.setColorAt(0, new THREE.Color()); mundo.add(tinta); let tracos = [], ult = null;
+function risca(p){ if (!ult){ ult = p.clone(); tracos.push(tinta.count); return; } const d = p.distanceTo(ult); if (d < .006 || tinta.count >= MT) return; const o = new THREE.Object3D(); o.position.copy(ult); o.lookAt(p); o.scale.set(.004, .004, d + .002); o.updateMatrix(); tinta.setMatrixAt(tinta.count, o.matrix); tinta.setColorAt(tinta.count, new THREE.Color(CORES[cor])); tinta.count++; tinta.instanceMatrix.needsUpdate = tinta.instanceColor.needsUpdate = true; ult.copy(p); }
+
+/* balões */
+const jogo = {on: false, t: 0, pts: 0, prox: 0, b: [], rec: LS.get('rec', 0)};
+const pJogo = new Painel(.62, .13, p => { p.txt(jogo.on ? `${jogo.pts} pontos, ${Math.ceil(jogo.t)} s` : `Fim: ${jogo.pts}. Recorde: ${jogo.rec}`, 26, 67, 34, {max: 380}); p.botao(424, 18, 178, 94, jogo.on ? 'Parar' : 'Fechar', 'ui'); }), jJogo = janela('jogobar', [pJogo], {az: 0, alt: 24, r: 1.6, ferr: true, vis: false}), gBal = new THREE.SphereGeometry(.09, 20, 16);
+function baloes(dt){
+  if (jogo.on){ const a = Math.ceil(jogo.t); jogo.t -= dt; jogo.prox -= dt; if (jogo.prox <= 0){ jogo.prox = .75; const az = yaw0 + (Math.random() - .5) * 2, r = 1 + Math.random() * 1.2, m = new THREE.Mesh(gBal, new THREE.MeshPhongMaterial({color: CORES[Math.random() * 4 | 0], shininess: 90})); m.scale.y = 1.18; m.position.set(head.position.x - Math.sin(az) * r, head.position.y - .8, head.position.z - Math.cos(az) * r); m.userData.v = .22 + Math.random() * .22; mundo.add(m); jogo.b.push(m); }
+    if (jogo.t <= 0){ jogo.on = false; if (jogo.pts > jogo.rec){ jogo.rec = jogo.pts; LS.set('rec', jogo.rec); } avisa(`Você estourou ${jogo.pts} balões`); bip(660, .2); } if (a !== Math.ceil(jogo.t)) pJogo.redesenha(); }
+  for (let i = jogo.b.length - 1; i >= 0; i--){ const m = jogo.b[i]; m.position.y += m.userData.v * dt; const alvo = jogo.on && pont.on && pont.tipo !== 'olhar' && raio.ray.distanceToPoint(m.position) < .12, tocou = jogo.on && maos.some(h => h.J[8].clone().applyMatrix4(head.matrixWorld).distanceTo(m.position) < .12); if (alvo || tocou){ jogo.pts++; bip(500 + jogo.pts * 12, .06); pJogo.redesenha(); } if (alvo || tocou || !jogo.on || m.position.y > head.position.y + 1.4){ mundo.remove(m); m.material.dispose(); jogo.b.splice(i, 1); } }
+}
+
+/* objetos, céu, avisos, mira */
+const objs = [], FORMAS = [() => new THREE.BoxGeometry(.16, .16, .16), () => new THREE.IcosahedronGeometry(.11, 0), () => new THREE.TorusKnotGeometry(.075, .026, 90, 12), () => new THREE.TorusGeometry(.09, .035, 16, 40)]; let nObj = 0;
+function criaObj(){ const s = superficie([0, -.05]), m = new THREE.Mesh(FORMAS[nObj % 4](), new THREE.MeshPhongMaterial({color: CORES[(nObj + 1) % 4], shininess: 80, flatShading: nObj % 4 === 1})); nObj++; m.userData = {obj: true, raiz: m}; const f = V3(0, -.05, -1).applyQuaternion(head.quaternion).normalize(); if (s && s.p.distanceTo(head.position) < 3) m.position.copy(s.p).addScaledVector(s.n, .11); else m.position.copy(head.position).addScaledVector(f, 1.1); mundo.add(m); objs.push(m); alvos.push(m); }
+const ceu = new THREE.Group(); { const n = 1400, p = new Float32Array(n * 3); for (let i = 0; i < n; i++){ const v = V3().randomDirection().multiplyScalar(40); p.set([v.x, v.y, v.z], i * 3); } ceu.add(new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(p, 3)), new THREE.PointsMaterial({color: 0xdfe9ec, size: 2.2, sizeAttenuation: false}))); const g = new THREE.GridHelper(24, 24, 0x7fd6ff, 0x26444a); g.name = 'g'; ceu.add(g); ceu.visible = false; mundo.add(ceu); }
+const pAv = new Painel(.8, .1, p => p.txt(p.t || '', 400, 51, 36, {al: 'center', max: 750})); pAv.mesh.position.set(0, -.26, -1.15); pAv.mesh.material.depthTest = false; pAv.mesh.renderOrder = 95; pAv.mesh.visible = false; head.add(pAv.mesh); let tAv = 0;
+function avisa(t, s = 2.6){ pAv.mesh.scale.setScalar(modo === 'mao' ? Math.min(1, 2.6 * w0()) : 1); pAv.t = t; pAv.redesenha(); pAv.mesh.visible = true; tAv = s; }
+const mira = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({transparent: true, depthTest: false, uniforms: {p: {value: 0}, c: {value: new THREE.Color()}}, vertexShader: `varying vec2 u;void main(){u=uv*2.-1.;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`, fragmentShader: `varying vec2 u;uniform float p;uniform vec3 c;void main(){float r=length(u),a=atan(u.x,u.y)/6.2831853+.5;a=fract(a+.5);float o=smoothstep(.44,.4,r)*smoothstep(.22,.26,r)*.95+smoothstep(.12,.08,r)*.9;float g=smoothstep(.96,.9,r)*smoothstep(.62,.68,r)*step(a,p);gl_FragColor=vec4(g>.01?vec3(1.,.42,.24):c,max(o,g));}`})); mira.renderOrder = 99; mira.visible = false; mundo.add(mira);
+let ac = null; function bip(f = 520, d = .05){ try { ac ??= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {} }
+
+/* ---------- posição das janelas ---------- */
+let yaw0 = 0;
+function yaw(){ const f = V3(0, 0, -1).applyQuaternion(head.quaternion); return Math.atan2(-f.x, -f.z); }
+function coloca(g, y = yaw0){ let {az, alt, r} = g.userData; if (temProf && g === jTela && Math.abs(y - yaw()) < .3){ const d = profEm(0, 0); if (d > .8) r = Math.min(r, d - .12); } const a = y - az * Math.PI / 180, b = alt * Math.PI / 180; g.position.set(head.position.x - Math.sin(a) * Math.cos(b) * r, head.position.y + Math.sin(b) * r, head.position.z - Math.cos(a) * Math.cos(b) * r); const w = g === jTela ? 1.6 : g.children[0].userData.painel.w; g.scale.setScalar(modo === 'mao' ? Math.min(1, 1.8 * r * w0() / w) : 1); olha(g); }
+const w0 = () => 1 / mono.projectionMatrix.elements[0];
+const olha = g => g.lookAt(head.position.x, g.position.y + (head.position.y - g.position.y) * .6, head.position.z);
+function centraliza(){ yaw0 = yaw(); visaoInicialY = head.position.y; janelas.forEach(g => coloca(g)); esfera.rotation.y = yaw0; ceu.getObjectByName('g').position.set(head.position.x, piso(), head.position.z); }
+const abre = (n, v) => { const g = janelas.find(j => j.userData.nome === n); g.visible = v ?? !g.visible; if (g.visible) coloca(g, n === 'menu' ? yaw() : yaw0); pMenu.redesenha(); return g; };
+function modoFerr(f){ ferr = f; ult = null; jDes.visible = f === 'desenho'; jJogo.visible = f === 'jogo'; if (f === 'desenho') coloca(jDes, yaw()); if (f === 'jogo'){ yaw0 = yaw(); coloca(jJogo); } if (f !== 'jogo') jogo.on = false; pMenu.redesenha(); }
+const atos = {
+  abre: n => { abre(n); if (n === 'mapa') pMapa.redesenha(); }, fecha: n => abre(n, false), menu: () => abre('menu'),
+  desenha: () => { abre('menu', false); modoFerr('desenho'); avisa('Junte polegar e indicador para riscar o ar'); }, cor: i => { cor = +i; pDes.redesenha(); }, desfaz: () => { if (tracos.length) tinta.count = tracos.pop(); }, limpaDes: () => { tinta.count = 0; tracos = []; }, ui: () => modoFerr('ui'),
+  joga: () => { abre('menu', false); modoFerr('jogo'); Object.assign(jogo, {on: true, t: 60, pts: 0, prox: 0}); pJogo.redesenha(); avisa('Estoure os balões com o dedo'); },
+  objeto: () => { criaObj(); avisa('Pegue com a pinça e solte onde quiser'); }, limpaObj: () => { for (const o of objs.splice(0)){ mundo.remove(o); alvos.splice(alvos.indexOf(o), 1); o.geometry.dispose(); } },
+  ambiente: () => { ambiente = (ambiente + 1) % 3; ceu.visible = ambiente === 2; bg.visible = ambiente !== 2; bg.material.uniforms.luz.value = ambiente === 1 ? .16 : 1; pMenu.redesenha(); },
+  op: k => { opc[k] = !opc[k]; relSujo = true; pMenu.redesenha(); },
+  troca: () => { troca = !troca; LS.set('troca', troca); pMenu.redesenha(); }, mostraMao: () => { mostraMao = !mostraMao; pMenu.redesenha(); }, centraliza: () => { centraliza(); avisa('Centralizado'); }, sair: () => sai(),
+  mapaLiga: () => { mapa.ligado = !mapa.ligado; pMapa.redesenha(); }, mapaEstilo: () => { mapa.estilo = (mapa.estilo + 1) % 3; pMapa.redesenha(); }, mapaLimpa: () => { limpaMapa(); pMapa.redesenha(); },
+  vidPlay: () => { if (!temVid) return avisa('Escolha um vídeo antes de entrar'); vid.paused ? vid.play().catch(() => avisa('O navegador bloqueou o vídeo')) : vid.pause(); }, vidMenos: () => { if (vid.duration < 1e6) vid.currentTime = Math.max(0, vid.currentTime - 10); }, vidMais: () => { if (vid.duration < 1e6) vid.currentTime += 10; }, vidSom: () => { vid.muted = !vid.muted; }, vidFmt: () => formato((uFmt.value + 1) % 6)
+};
+function clica(p, i){ const b = p.bt[i]; if (!b) return; bip(); const [a, x] = b.ato.split(':'); atos[a]?.(x); }
+
+/* ---------- mira, clique e arrasto ---------- */
+const raio = new THREE.Raycaster(), pont = {on: false, tipo: '', t: [0, 0], z: .5, pinca: false, antes: false}; let foco = null, dwell = 0, feito = null, pega = null, tAb = 0, tPu = 0, toque = null, pulso = false, lib = true;
+const dirP = V3();
+function interage(dt, now){
+  const h = maos[0]; pont.antes = pont.pinca;
+  if (toque){ pont.on = true; pont.tipo = 'toque'; pont.t = toque.t; pont.z = .5; pont.pinca = toque.baixo; }
+  else if (h && now - vistaMao < 350){ pont.on = true; pont.tipo = h.aponta ? 'dedo' : 'mao'; const a = h.aponta ? h.tan[8] : [(h.tan[4][0] + h.tan[8][0]) / 2, (h.tan[4][1] + h.tan[8][1]) / 2]; pont.t = [lerp(pont.t[0], a[0], .5), lerp(pont.t[1], a[1], .5)]; pont.z = h.z; pont.pinca = h.pinca; }
+  else { if (now - vistaMao > 350 && maos.length){ maos = []; relSujo = true; } pont.pinca = false; if (modo === 'oculos' && now - vistaMao > 900){ pont.on = true; pont.tipo = 'olhar'; pont.t = [0, 0]; } else pont.on = false; }
+  mira.visible = pont.on; if (!pont.on){ solta(); foca(null); return; }
+  raio.ray.origin.copy(head.position); dirDe(pont.t, dirP); raio.ray.direction.copy(dirP);
+  const hits = raio.intersectObjects(alvos.filter(o => visivel(o) && (ferr === 'ui' || o.userData.raiz?.userData.ferr)), false), hit = hits[0], pn = hit?.object.userData.painel, bi = pn && hit.uv ? pn.acha(hit.uv) : -1;
+  if (!pont.pinca && !pega) foca(pn && bi >= 0 ? {p: pn, i: bi} : null);
+  // apontar ou olhar parado clica
+  let prog = 0; if (foco && !pont.pinca && (pont.tipo === 'dedo' || pont.tipo === 'olhar')){ const id = foco.p.id + '/' + foco.i, lim = pont.tipo === 'olhar' ? 1.2 : .6; if (feito !== id){ dwell += dt; prog = dwell / lim; if (dwell > lim){ feito = id; dwell = 0; clica(foco.p, foco.i); } } } else { dwell = 0; if (!foco) feito = null; }
+  if (pulso){ pulso = false; if (foco) clica(foco.p, foco.i); else if (hit?.object === tela) atos.vidPlay(); }
+  // pinça
+  if (pont.pinca && !pont.antes){ if (foco) clica(foco.p, foco.i); else if (ferr === 'ui' && hit?.object.userData.raiz) agarra(hit.object.userData.raiz, h); }
+  if (!pont.pinca && pont.antes) solta();
+  if (pont.pinca && ferr === 'desenho' && !foco && h && pont.tipo !== 'toque') risca(h.J[4].clone().add(h.J[8]).multiplyScalar(.5).applyQuaternion(head.quaternion).add(head.position)); else if (pont.pinca && ferr === 'desenho' && !foco && pont.tipo === 'toque') risca(head.position.clone().addScaledVector(dirP, .6)); else ult = null;
+  if (pega && pont.pinca) arrasta();
+  // mira na superfície atingida
+  const d = pega ? pega.g.position.distanceTo(head.position) : hit ? hit.distance : pont.tipo === 'olhar' ? 1.6 : 1.4; mira.position.copy(head.position).addScaledVector(dirP, d * .985); mira.quaternion.copy(head.quaternion); mira.scale.setScalar(d * (pont.pinca ? .034 : .05)); mira.material.uniforms.p.value = prog; mira.material.uniforms.c.value.set(foco || pont.pinca ? '#7fd6ff' : '#ffffff'); if (pont.tipo === 'toque') mira.visible = pont.pinca;
+  // mão aberta abre o menu, punho fecha
+  if (h && pont.tipo !== 'toque'){ if (maos.some(m => m.aberta) && !pont.pinca && !foco){ tAb += dt; if (tAb > .7 && lib){ lib = false; if (!jMenu.visible){ abre('menu', true); bip(620); } } } else { tAb = 0; lib = true; } if (maos.some(m => m.punho)){ tPu += dt; if (tPu > .4 && jMenu.visible){ abre('menu', false); tPu = 0; } } else tPu = 0; }
+}
+const visivel = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; };
+function foca(f){ if (foco?.p === f?.p && foco?.i === f?.i) return; if (foco && foco.p !== f?.p) foco.p.passa(-1); if (f) f.p.passa(f.i); foco = f; dwell = 0; if (!f) feito = null; }
+function agarra(g){ const r = g.position.distanceTo(head.position), j = !!g.userData.janela; pega = {g, r, z: pont.z, j, off: g.position.clone().sub(V3().copy(head.position).addScaledVector(dirP, r)), s: g.scale.x, duas: 0}; bip(420, .03); }
+function solta(){ pega = null; }
+function arrasta(){
+  const m2 = maos[1]; if (m2?.pinca && maos[0]){ const c = m => [(m.tan[4][0] + m.tan[8][0]) / 2, (m.tan[4][1] + m.tan[8][1]) / 2], d = D2(c(maos[0]), c(m2)); if (!pega.duas){ pega.duas = d; pega.s = pega.g.scale.x; } pega.g.scale.setScalar(clamp(pega.s * d / pega.duas, .3, 4)); } else pega.duas = 0;
+  const r = clamp(pega.r * Math.pow(pont.z / pega.z, 1.6), .35, 8), g = pega.g, s = pega.j && opc.ima ? superficie(pont.t) : null;
+  if (s && Math.abs(s.n.y) < .35 && s.p.distanceTo(head.position) < 5 && s.p.distanceTo(head.position) > .9 && r > s.p.distanceTo(head.position) * .7){ g.position.lerp(s.p.clone().addScaledVector(s.n, .05), .35); const q = g.quaternion.clone(); s.n.y = 0; g.lookAt(g.position.clone().add(s.n)); g.quaternion.slerp(q, .65); pega.parede = true; return; }
+  g.position.lerp(V3().copy(head.position).addScaledVector(dirP, r).addScaledVector(pega.off, r / pega.r), .45); if (pega.j) olha(g);
+}
+const ov = $('#ov');
+function tToque(e){ const x = e.clientX / innerWidth * 2 - 1, y = 1 - e.clientY / innerHeight * 2, m = mono.projectionMatrix.elements; return [(x + m[8]) / m[0], (y + m[9]) / m[5]]; }
+ov.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; if (modo === 'oculos'){ pulso = true; return; } toque = {t: tToque(e), baixo: false}; requestAnimationFrame(() => {}); const q = toque; setTimeout(() => { if (toque === q) q.baixo = true; }, 40); });
+ov.addEventListener('pointermove', e => { if (toque) toque.t = tToque(e); });
+for (const t of ['pointerup', 'pointercancel']) ov.addEventListener(t, () => { const q = toque; if (!q) return; if (!q.baixo) q.baixo = true; setTimeout(() => { q.baixo = false; setTimeout(() => { if (toque === q) toque = null; }, 60); }, 70); });
+addEventListener('beforexrselect', e => e.preventDefault()); addEventListener('keydown', e => { if (rodando && ['Enter', ' ', 'MediaPlayPause'].includes(e.key)){ e.preventDefault(); pulso = true; } });
+let gpAntes = false; function controle(){ let b = false; try { for (const g of navigator.getGamepads()) if (g?.buttons.some(q => q.pressed)) b = true; } catch {} if (b && !gpAntes) pulso = true; gpAntes = b; }
+
+/* ---------- quadro a quadro ---------- */
+let ant = 0, tSeg = 0, quadros = 0, fps = 0, prep = null;
+const qAnt = new THREE.Quaternion();
+function prepara(dt){                                       // espera a pessoa encaixar o celular e parar de mexer
+  prep.t += dt; const a = head.quaternion.angleTo(qAnt); if (a > .12){ qAnt.copy(head.quaternion); prep.q = 0; } else prep.q += dt; const pitch = Math.asin(clamp(V3(0, 0, -1).applyQuaternion(head.quaternion).y, -1, 1));
+  if (prep.t > prep.min && prep.q > 2 && Math.abs(pitch) < .6 || prep.t > 60){ prep = null; centraliza(); janelas.forEach(j => { j.visible = j.userData.eraVis; }); bip(660, .15); avisa(modo === 'mao' ? 'Pronto! Toque ou use as mãos' : hl ? 'Pronto! Abra a mão para ver o menu' : 'Pronto! Olhe para um botão e espere', 5); }
+  else if (!pAv.mesh.visible || tAv < .5) avisa('Encaixe o celular e olhe para frente', 3);
+}
+function passo(now, alvo, W, H){
+  const real = Math.min(1, (now - ant) / 1000 || .016), dt = Math.min(.1, real); ant = now; quadros++; head.updateMatrixWorld(); visao.updateMatrixWorld();
+  controle(); detecta(now); if (prep) prepara(real); else { interage(dt, now); baloes(dt); if (mapa.n && fonte === 'xr') obstaculo(now); }
+  pintaMaos(); mapaTela(now); for (const o of objs) if (pega?.g !== o) o.rotation.y += dt * .5; if (tAv > 0 && (tAv -= dt) <= 0) pAv.mesh.visible = false; const al = pos.material.uniforms.alerta; al.value = lerp(al.value, obst, .15);
+  if (now - tSeg > 1000){ fps = Math.round(quadros * 1000 / (now - tSeg)); tSeg = now; quadros = 0; if (jMapa.visible && !prep) pMapa.redesenha(); if (new Date().getSeconds() < 2) pRel.redesenha(); $('#oInfo').textContent = `${fps} quadros/s${maos.length ? ', mão vista' : hl ? '' : ', mãos carregando'}${mapa.n ? ', ' + mapa.n.toLocaleString('pt-BR') + ' pontos' : ''}`; }
+  desenha(alvo, W, H);
+}
+
+/* fonte 1: ARCore pelo WebXR */
+let ses = null, ref = null, camada = null, liga = null, hitF = null, xrRT = null;
+async function entraXR(){
+  const o = {requiredFeatures: ['camera-access'], optionalFeatures: ['hit-test', 'dom-overlay'], domOverlay: {root: ov}}; let s;
+  try { s = await navigator.xr.requestSession('immersive-ar', {...o, optionalFeatures: [...o.optionalFeatures, 'depth-sensing'], depthSensing: {usagePreference: ['cpu-optimized'], dataFormatPreference: ['luminance-alpha', 'float32']}}); }
+  catch (e){ if (e.name === 'NotAllowedError' || e.name === 'SecurityError') throw e; s = await navigator.xr.requestSession('immersive-ar', o); }
+  ses = s; s.addEventListener('end', () => { ses = null; termina(); });
+  camada = new XRWebGLLayer(s, gl, {antialias: false, alpha: true, depth: false, framebufferScaleFactor: XRWebGLLayer.getNativeFramebufferScaleFactor?.(s) || 1}); await s.updateRenderState({baseLayer: camada, depthNear: NEAR, depthFar: FAR}); ref = await s.requestReferenceSpace('local'); liga = new XRWebGLBinding(s, gl);
+  try { const v = await s.requestReferenceSpace('viewer'); hitF = await s.requestHitTestSource({space: v}); } catch { hitF = null; }
+  s.addEventListener('select', () => { if (!s.domOverlayState) pulso = true; }); fonte = 'xr'; bg.material.uniforms.map.value = camTex; s.requestAnimationFrame(quadroXR);
+}
+const _q = new THREE.Quaternion(), Zp = V3(0, 0, 1); let perdido = 0;
+function quadroXR(now, f){
+  if (!ses) return; ses.requestAnimationFrame(quadroXR); const W = camada.framebufferWidth, H = camada.framebufferHeight, pose = f.getViewerPose(ref);
+  if (!xrRT || xrRT.width !== W || xrRT.height !== H) xrRT = new THREE.WebGLRenderTarget(W, H, {depthBuffer: false});
+  if (!pose){ if (++perdido > 45 && !pAv.mesh.visible) avisa('Mova o celular devagar para ele se localizar'); zera(); renderer.setRenderTargetFramebuffer(xrRT, camada.framebuffer); desenha(xrRT, W, H); return; } perdido = 0;
+  const v = pose.views[0], m = v.projectionMatrix, t = v.transform; visao.position.set(t.position.x, t.position.y, t.position.z); visao.quaternion.set(t.orientation.x, t.orientation.y, t.orientation.z, t.orientation.w);
+  if (modo === 'oculos' && W < H){ const u = V3(0, 1, 0).applyQuaternion(_q.copy(visao.quaternion).invert()); if (!theta || Math.abs(u.x) > .5) theta = u.x < 0 ? Math.PI / 2 : -Math.PI / 2; } else theta = 0;
+  head.position.copy(visao.position); head.quaternion.copy(visao.quaternion).multiply(_q.setFromAxisAngle(Zp, theta));
+  const nP = {x: 1 / m[0], y: 1 / m[5], cx: m[8] / m[0], cy: m[9] / m[5]}; if (Math.abs(nP.x - P.x) + Math.abs(nP.y - P.y) + Math.abs(nP.cx - P.cx) > 1e-4){ P = nP; relSujo = true; } mono.projectionMatrix.fromArray(m); mono.projectionMatrixInverse.copy(mono.projectionMatrix).invert();
+  if (v.camera){ const g = liga.getCameraImage(v.camera); if (g){ const p = renderer.properties.get(camTex); p.__webglTexture = g; p.__webglInit = true; } }
+  zera(); renderer.setRenderTargetFramebuffer(xrRT, camada.framebuffer); bg.material.uniforms.flip.value = +cfg.flip;
+  captura(now); leProf(f, v, now); if (hitF && !temProf){ const h = f.getHitTestResults(hitF)[0]?.getPose(ref); hitRes = h ? {p: V3(h.transform.position.x, h.transform.position.y, h.transform.position.z), n: V3(0, 1, 0).applyQuaternion(_q.set(h.transform.orientation.x, h.transform.orientation.y, h.transform.orientation.z, h.transform.orientation.w))} : null; }
+  passo(now, xrRT, W, H);
+}
+
+/* fonte 2: câmera comum e giroscópio */
+let fluxo = null, ori = null, sensor = null, raf = 0; const E = new THREE.Euler(), qX = new THREE.Quaternion(-Math.SQRT1_2, 0, 0, Math.SQRT1_2), qs = new THREE.Quaternion(); let temGiro = false;
+addEventListener('deviceorientation', e => { if (e.alpha != null) ori = e; });
+async function entraCam(){
+  fluxo = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}, frameRate: {ideal: 60}}}); const v = $('#cam'); v.srcObject = fluxo; await v.play();
+  try { await document.documentElement.requestFullscreen({navigationUI: 'hide'}); if (modo === 'oculos') await screen.orientation.lock('landscape'); } catch {}
+  try { sensor = new RelativeOrientationSensor({frequency: 60, referenceFrame: 'screen'}); sensor.addEventListener('reading', () => { qs.fromArray(sensor.quaternion); temGiro = true; }); sensor.addEventListener('error', () => { sensor = null; }); sensor.start(); } catch { sensor = null; }
+  fonte = 'cam'; theta = 0; bg.material.uniforms.map.value = vidCam; bg.material.uniforms.flip.value = 0; raf = requestAnimationFrame(quadroCam);
+}
+function quadroCam(now){
+  if (fonte !== 'cam') return; raf = requestAnimationFrame(quadroCam); const W = Math.round(innerWidth * devicePixelRatio), H = Math.round(innerHeight * devicePixelRatio), c = renderer.domElement; if (c.width !== W || c.height !== H) renderer.setSize(W, H, false);
+  $('#gira').hidden = !(modo === 'oculos' && W < H);
+  if (temGiro) visao.quaternion.copy(qX).multiply(qs); else if (ori){ const d = Math.PI / 180; E.set(ori.beta * d, ori.alpha * d, -ori.gamma * d, 'YXZ'); visao.quaternion.setFromEuler(E).multiply(qX).multiply(_q.setFromAxisAngle(Zp, -(screen.orientation?.angle || 0) * d)); }
+  head.quaternion.copy(visao.quaternion); const v = $('#cam'), vw = v.videoWidth || 16, vh = v.videoHeight || 9, t = Math.tan(cfg.fov * Math.PI / 360), x = vw >= vh ? t : t * vw / vh, y = vw >= vh ? t * vh / vw : t; if (Math.abs(x - P.x) + Math.abs(y - P.y) + Math.abs(P.cx) > 1e-4){ P = {x, y, cx: 0, cy: 0}; relSujo = true; }
+  const a = W / H, my = Math.min(y, x / a), n = NEAR; mono.projectionMatrix.makePerspective(-my * a * n, my * a * n, my * n, -my * n, n, FAR); mono.projectionMatrixInverse.copy(mono.projectionMatrix).invert(); passo(now, null, W, H);
+}
+
+/* ---------- entrar e sair ---------- */
+let podeAR = false, trava = null;
+async function verifica(){
+  const a = $('#cAR'), c = $('#cCam'), msg = (el, ok, t, s) => { el.className = ok ? 'ok' : 'no'; el.textContent = t; const q = document.createElement('small'); q.textContent = s; el.append(q); };
+  try { podeAR = !!navigator.xr && await navigator.xr.isSessionSupported('immersive-ar'); } catch { podeAR = false; } if (podeAR) try { await gl.makeXRCompatible(); } catch {}
+  if (podeAR) msg(a, true, 'Realidade aumentada disponível', 'As janelas ficam no lugar enquanto você se move, e dá para mapear o ambiente em 3D.'); else msg(a, false, 'Sem realidade aumentada neste navegador', 'As janelas acompanham o giro da cabeça, mas não dá para mapear. Use o Chrome e instale o "Google Play Services para RA".');
+  if (window.isSecureContext && navigator.mediaDevices?.getUserMedia) msg(c, true, 'Câmera pronta para pedir permissão', 'As imagens são processadas no próprio celular.'); else msg(c, false, 'Câmera indisponível', 'A página precisa ser aberta por um endereço https.');
+}
+$('#go').onclick = async () => {
+  modo = $('[name=modo]:checked').value; const b = $('#go'); b.disabled = true; $('#scan').hidden = true; ov.classList.toggle('st', modo === 'oculos'); document.body.classList.add('on'); limpaMapa(); temProf = false; dSuave.fill(3); relSujo = true;
+  if (temVid && !vid.srcObject) vid.play().then(() => vid.pause()).catch(() => {}); bip(500, .02);
+  try { if (podeAR) try { await entraXR(); } catch (e){ console.warn('AR:', e.name, e.message); if (ses) throw e; await entraCam(); st('A realidade aumentada não abriu (' + e.name + '). Usei o modo simples.'); } else await entraCam(); }
+  catch (e){ document.body.classList.remove('on'); b.disabled = false; st(e.name === 'NotAllowedError' ? 'Você precisa permitir a câmera para entrar.' : 'Não consegui abrir a câmera: ' + e.message); return; }
+  atos.limpaObj(); atos.limpaDes(); jogo.b.forEach(m => mundo.remove(m)); jogo.b.length = 0; rodando = true; vistaMao = -1e9; maos = []; modoFerr('ui'); buscaClima(); for (const p of [ctl, pRel, pMapa, pMenu, pChip, pDes, pJogo]) p.redesenha(); jMenu.visible = false; navigator.wakeLock?.request('screen').then(t => { trava = t; }).catch(() => {});
+  janelas.forEach(j => { j.userData.eraVis = ['tela', 'relogio'].includes(j.userData.nome) || j.userData.nome === 'chip' && modo === 'oculos' || j.userData.nome === 'mapa' && fonte === 'xr'; j.visible = false; }); mira.visible = false; prep = {t: 0, q: 0, min: modo === 'oculos' ? 8 : .6};
+  carregaMaos().catch(e => { console.warn('mãos:', e); avisa('Não consegui carregar o controle por mãos', 4); });
+};
+function sai(){ if (ses) ses.end(); else termina(); }
+function termina(){
+  if (!rodando) return; rodando = false; cancelAnimationFrame(raf); fonte = null; fluxo?.getTracks().forEach(t => t.stop()); fluxo = null; try { sensor?.stop(); } catch {} sensor = null; temGiro = false; hitF = null; if (cap.sync){ gl.deleteSync(cap.sync); cap.sync = null; } cap.img = null; vid.pause(); trava?.release?.(); trava = null; if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  document.body.classList.remove('on'); $('#go').disabled = false;
+  if (mapa.n > 300){ const c = $('#scanC'); planta(c.getContext('2d'), 0, 0, 640, false); $('#scanT').textContent = 'Seu último mapa' + (mapa.medida ? ': ' + mapa.medida : ''); $('#scan').hidden = false; scrollTo(0, 0); }
+}
+$('#oSair').onclick = sai; $('#oMenu').onclick = () => atos.menu(); $('#oCen').onclick = () => atos.centraliza(); document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && fonte === 'cam' && rodando) sai(); });
+const baixa = (blob, n) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+function ply(){ const l = []; for (let i = 0; i < mapa.n; i++) if (mapa.cnt[i] >= CMIN) l.push([0, 1, 2].map(m => mapa.pos[i * 3 + m].toFixed(3)).join(' ') + ' ' + [0, 1, 2].map(m => Math.round(mapa.col[i * 3 + m] * 255)).join(' ')); return `ply\nformat ascii 1.0\nelement vertex ${l.length}\nproperty float x\nproperty float y\nproperty float z\nproperty uchar red\nproperty uchar green\nproperty uchar blue\nend_header\n${l.join('\n')}\n`; }
+$('#bPly').onclick = () => baixa(new Blob([ply()], {type: 'application/octet-stream'}), 'mapa.ply'); $('#bPng').onclick = () => $('#scanC').toBlob(b => baixa(b, 'planta.png'));
+
+/* ---------- vídeo do celular e transmissão do computador ---------- */
+function usaVid(){ temVid = true; uVid.value = vidTex; formato(+$('#fmt').value); }
+$('#fVid').onchange = e => { const f = e.target.files[0]; if (!f) return; $('#fN').textContent = f.name.slice(0, 34); const n = f.name.toLowerCase(); $('#fmt').value = /180/.test(n) ? 5 : /360/.test(n) ? (/3d|_tb|ou\b/.test(n) ? 4 : 3) : /sbs|3dh|lado/.test(n) ? 1 : /_tb|_ou|htab|hou/.test(n) ? 2 : 0; vid.srcObject = null; vid.src = URL.createObjectURL(f); usaVid(); st('Vídeo pronto. Toque em Entrar.'); };
+vid.addEventListener('error', () => { if (vid.src) st('Este celular não consegue abrir esse vídeo. Tente um arquivo MP4.'); });
+$('#fmt').onchange = e => formato(+e.target.value);
+let par = null;
+$('#bCod').onclick = async () => {
+  const c = $('#cod').value.replace(/\D/g, ''); if (c.length !== 6) return st('Digite os 6 números que aparecem no computador.'); st('Procurando o computador…');
+  try { if (!window.Peer) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); }); } catch { return st('Sem conexão para procurar o computador.'); }
+  par?.destroy(); par = new Peer({config: {iceServers: [{urls: 'stun:stun.l.google.com:19302'}]}}); par.on('open', id => { const k = par.connect('visaomr-tx-' + c, {reliable: true}); k.on('open', () => { k.send({ola: id}); st('Achei! Aceite o pedido no computador.'); }); });
+  par.on('call', q => { q.answer(); q.on('stream', s => { vid.src = ''; vid.removeAttribute('src'); vid.srcObject = s; vid.muted = false; vid.play().catch(() => {}); usaVid(); st('Computador conectado. Toque em Entrar.'); }); q.on('close', () => st('O computador parou de transmitir.')); });
+  par.on('error', e => st(e.type === 'peer-unavailable' ? 'Nenhum computador com esse código.' : 'Problema na conexão: ' + e.type));
+};
+verifica();
+if (new URLSearchParams(location.search).has('teste')) window.__v = {THREE, head, visao, mapa, maos: () => maos, leMaos, jMenu, jTela, jMapa, jRel, objs, tinta, jogo, atos, cfg, opc, pont, cap, centraliza, get theta(){ return theta; }, get prep(){ return prep; }, get temProf(){ return temProf; }, get hl(){ return hl; }, set hl(v){ hl = v; }, get fps(){ return fps; }, superficie, dSuave, dNovo, tela, ply, renderer, piso, get foco(){ return foco; }, get pega(){ return pega; }, get obst(){ return obst; }};
+</script>
+</body>
+</html>
